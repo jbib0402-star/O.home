@@ -1522,6 +1522,13 @@ body.edit-on .main-grid.gridlines .wgt{outline-offset:0}
 .roadview-item .art img{display:block;max-width:100%;height:auto;margin:0 auto}
 .roadview-item .art .meta{position:absolute;left:18px;bottom:14px;color:#fff;z-index:3;font-size:calc(11px*var(--fs,1))}
 .roadview-item .art .meta b{display:block;font-size:calc(15px*var(--fs,1));letter-spacing:.06em}
+.panel.roadview-item{background:transparent}
+.roadview-item>.rv-head,.roadview-item>.art{background:var(--panel)}
+.roadview-item>.cmt-side{
+  background:color-mix(in srgb,var(--panel-solid) 86%,transparent);
+  backdrop-filter:blur(5px);
+}
+
 /* 댓글 입력창은 항상 사이드 맨 아래 — 그림이 세로로 길어도 리스트가 내부 스크롤로 흡수 */
 .cmt-side{display:flex;flex-direction:column;border-left:1px solid var(--line);min-height:0;height:100%}
 .cmt-side .list{flex:1;min-height:120px;padding:18px 18px 14px;overflow:auto;scrollbar-color:var(--sb-thumb,#c9ccd2) transparent;scrollbar-width:thin}
@@ -1535,13 +1542,18 @@ body.edit-on .main-grid.gridlines .wgt{outline-offset:0}
 .loadb-chat-meta{display:flex;align-items:center;gap:6px;margin:0 7px 4px;min-height:16px;color:var(--faint)}
 .loadb-chat-meta b{margin:0;font-size:calc(10.5px*var(--fs,1));font-weight:600;color:var(--sub)}
 .loadb-chat-meta .cmt-secret-mark{margin:0;font-size:calc(8.5px*var(--fs,1))}
-.loadb-chat-bubble{position:relative;min-width:52px;max-width:100%;padding:10px 12px;border:1px solid color-mix(in srgb,var(--line) 88%,transparent);border-radius:16px 6px 16px 16px;background:color-mix(in srgb,var(--panel-solid) 94%,var(--bg-g1) 6%);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
-.loadb-chat-bubble::before{content:"";position:absolute;right:-6px;top:10px;width:11px;height:11px;background:inherit;border-right:1px solid color-mix(in srgb,var(--line) 88%,transparent);border-top:1px solid color-mix(in srgb,var(--line) 88%,transparent);transform:rotate(45deg)}
-.loadb-chat.admin .loadb-chat-bubble{border-radius:6px 16px 16px 16px;background:color-mix(in srgb,var(--accent-soft) 44%,var(--panel-solid) 56%);border-color:color-mix(in srgb,var(--accent) 18%,var(--line))}
-.loadb-chat.admin .loadb-chat-bubble::before{right:auto;left:-6px;border-right:0;border-top:0;border-left:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-bottom:1px solid color-mix(in srgb,var(--accent) 18%,var(--line))}
-.loadb-chat-bubble p{position:relative;z-index:1;margin:0!important;line-height:1.65!important;color:var(--ink)!important;white-space:pre-wrap;word-break:break-word}
-.loadb-chat-bubble .cmt-hidden{color:var(--faint)!important;font-style:italic}
-.loadb-chat-bubble .cmt-fold-button{position:relative;z-index:1;margin:0;border:0;padding:0;background:transparent}
+.loadb-chat-bubble{
+  --loadb-bubble-bg:#16243a;
+  --loadb-bubble-line:#c4a977;
+  --loadb-bubble-ink:#f4ead8;
+  position:relative;min-width:52px;max-width:100%;padding:10px 12px;border:1px solid var(--loadb-bubble-line);border-radius:16px 6px 16px 16px;background:var(--loadb-bubble-bg);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 5%,transparent);color:var(--loadb-bubble-ink)
+}
+.loadb-chat-bubble::before{content:"";position:absolute;right:-6px;top:10px;width:11px;height:11px;background:inherit;border-right:1px solid var(--loadb-bubble-line);border-top:1px solid var(--loadb-bubble-line);transform:rotate(45deg)}
+.loadb-chat.admin .loadb-chat-bubble{--loadb-bubble-bg:#22354c;border-radius:6px 16px 16px 16px}
+.loadb-chat.admin .loadb-chat-bubble::before{right:auto;left:-6px;border-right:0;border-top:0;border-left:1px solid var(--loadb-bubble-line);border-bottom:1px solid var(--loadb-bubble-line)}
+.loadb-chat-bubble p{position:relative;z-index:1;margin:0!important;line-height:1.65!important;color:inherit!important;white-space:pre-wrap;word-break:break-word}
+.loadb-chat-bubble .cmt-hidden{color:var(--loadb-bubble-ink)!important;font-style:italic}
+.loadb-chat-bubble .cmt-fold-button{position:relative;z-index:1;margin:0;border:0;padding:0;background:transparent;color:inherit}
 .loadb-chat-foot{display:flex;align-items:center;gap:7px;margin:4px 7px 0;min-height:15px;flex-direction:row-reverse}
 .loadb-chat.admin .loadb-chat-foot{flex-direction:row}
 .loadb-chat-date{margin:0!important;color:var(--faint);font-size:calc(8.5px*var(--fs,1))!important;white-space:nowrap}

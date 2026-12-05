@@ -88,6 +88,7 @@ declare content_tables text[] := array[
   'relations',
   'gallery',
   'roadview',
+  'record_collection',
   'trpg_logs',
   'trpg_log_bodies',
   'trpg_chars',
@@ -180,6 +181,10 @@ begin
     execute format('grant insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;
+
+revoke all privileges on table public.record_collection from public, anon, authenticated;
+grant select on table public.record_collection to anon, authenticated;
+grant insert, update, delete on table public.record_collection to authenticated;
 
 -- 방명록은 비로그인 방문자도 작성 가능.
 drop policy if exists "insert" on public.guestbook;
@@ -294,7 +299,7 @@ drop function if exists public.handle_new_user();
 do $$
 declare t text;
 begin
-  foreach t in array array['rp_rooms', 'rp_messages', 'relations', 'posts', 'guestbook'] loop
+  foreach t in array array['rp_rooms', 'rp_messages', 'relations', 'posts', 'guestbook', 'record_collection'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when duplicate_object then null;

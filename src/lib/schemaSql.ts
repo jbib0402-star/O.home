@@ -60,7 +60,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ── 6. 콘텐츠 테이블 21종 ────────────────────────────────────
+-- ── 6. 콘텐츠 테이블 ────────────────────────────────────
 -- 항목 하나 = 행 하나 (행 단위 권한·실시간). 항목의 세부 필드는 data(jsonb)에 담고,
 -- 권한·정렬·필터에 쓰는 값만 별도 컬럼으로 뽑아 둔다.
 do $$
@@ -72,6 +72,7 @@ declare content_tables text[] := array[
   'relations',    -- 자관
   'gallery',      -- 그림 백업(갤러리)
   'roadview',     -- 로드뷰
+  'record_collection', -- 레코드 보관함
   'trpg_logs',        -- TRPG 로그(목록 문서 — 본문 제외)
   'trpg_log_bodies',  -- TRPG 로그 본문 (v2.0, 목록과 분리 저장 — 나만보기 로그의 본문 보호용)
   'trpg_chars',   -- TRPG 캐릭터
@@ -191,12 +192,16 @@ drop policy if exists "ohome_delete" on storage.objects;
 create policy "ohome_delete" on storage.objects for delete to authenticated
   using (bucket_id = 'ohome' and (owner = auth.uid() or public.is_admin()));
 
+revoke all privileges on table public.record_collection from public, anon, authenticated;
+grant select on public.record_collection to anon, authenticated;
+grant insert, update, delete on public.record_collection to authenticated;
+
 -- ── 9. 실시간 (역극·문답 티키타카) ───────────────────────────
 do $$
 declare t text;
 begin
   -- 발화·답변·댓글이 각자 행으로 분리됐으므로(v2.0) 실시간도 그 테이블을 봐야 한다
-  foreach t in array array['rp_rooms', 'rp_messages', 'relations', 'qa_answers', 'posts', 'comments', 'guestbook'] loop
+  foreach t in array array['rp_rooms', 'rp_messages', 'relations', 'qa_answers', 'posts', 'comments', 'guestbook', 'record_collection'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when others then null;  -- 이미 추가돼 있으면 무시

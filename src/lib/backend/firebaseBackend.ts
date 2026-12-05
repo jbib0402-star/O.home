@@ -282,7 +282,7 @@ export async function createFirebaseBackend(cfg: FirebaseCfg): Promise<Backend> 
     },
 
     async syncList<T extends ListItem>(coll: string, prev: T[], next: T[], uid: string | null) {
-      const { inserts, updates, deletes } = diffList(prev, next);
+      const { inserts, updates, deletes } = diffList(prev, next, coll !== 'record_collection');
       const ops = [...inserts, ...updates];
       // Firestore 배치는 500개 제한 — 넉넉히 400개씩 끊는다
       const chunk = <X,>(arr: X[], n: number) =>

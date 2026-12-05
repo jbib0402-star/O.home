@@ -186,7 +186,7 @@ export async function createSupabaseBackend(
     },
 
     async syncList<T extends ListItem>(coll: string, prev: T[], next: T[], uid: string | null) {
-      const { inserts, updates, deletes } = diffList(prev, next);
+      const { inserts, updates, deletes } = diffList(prev, next, coll !== 'record_collection');
       const toRow = ({ item, sort }: { item: T; sort: number }) => {
         const { authorId, visibility, editorIds } = metaOf(item, uid, visFloorOf(coll, item));
         return { id: item.id, data: item, author_id: authorId, visibility, editor_ids: editorIds, sort };

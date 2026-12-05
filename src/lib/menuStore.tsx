@@ -94,7 +94,7 @@ export const PLAYLOG_COLS: { key: string; label: string }[] = [
 ];
 
 export const DEFAULT_MENU_SETTINGS: MenuSettings = {
-  builtinVersion: 3,
+  builtinVersion: 4,
   removedBoards: [],
   groupOrder: DEFAULT_MENU.map(m => m.label),
   hidden: [],
@@ -112,7 +112,7 @@ const KEY = 'ohome.menuset.v1';
 /** 새 기본 기능 — 이미 저장된 메뉴에는 각 버전마다 한 번만 넣는다. */
 function migrateBuiltins(p: Partial<MenuSettings>): Partial<MenuSettings> {
   const version = p.builtinVersion ?? 0;
-  if (version >= 3) return p;
+  if (version >= 4) return p;
   const tree = p.tree ?? migrateTree(p);
   if (version < 1 && !tree.some(g => g.href === '/music' || g.items.some(it => it.href === '/music'))) {
     const boardGroup = tree.find(g => g.items.some(it => it.href === '/loadb'))
@@ -139,7 +139,18 @@ function migrateBuiltins(p: Partial<MenuSettings>): Partial<MenuSettings> {
       }
     }
   }
-  return { ...p, tree, builtinVersion: 3 };
+  if (version < 4 && !p.hidden?.includes('/records')
+      && !tree.some(g => g.href === '/records' || g.items.some(it => it.href === '/records'))) {
+    const recordsGroup = tree.find(g => g.items.some(it => it.href === '/diary'))
+      ?? tree.find(g => g.label === '기록' && !g.href);
+    if (recordsGroup) {
+      const at = recordsGroup.items.findIndex(it => it.href === '/diary');
+      recordsGroup.items.splice(at < 0 ? recordsGroup.items.length : at + 1, 0, { href: '/records' });
+    } else {
+      tree.push({ id: 'g-record-collection', label: '레코드 보관함', href: '/records', items: [] });
+    }
+  }
+  return { ...p, tree, builtinVersion: 4 };
 }
 
 /** 주소를 바꾼 메뉴 (v2.0 사용자 요청) — 옛 이름이 그대로였던 것들 */
@@ -193,26 +204,10 @@ export function useMenuSettings(): [MenuSettings, (patch: Partial<MenuSettings>)
   const [st, setSt] = useState<MenuSettings>(DEFAULT_MENU_SETTINGS);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    try {
-      const raw = getRawSetting(KEY);
-      if (raw) {
-        const p = migrateBuiltins(moveHrefs(JSON.parse(raw) as Partial<MenuSettings>));
-        try { setSetting(KEY, { ...DEFAULT_MENU_SETTINGS, ...p, tree: p.tree ?? migrateTree(p) }); } catch { /* 무시 */ }
-        setSt({
-          ...DEFAULT_MENU_SETTINGS,
-          ...p,
-          // v1(노출 온오프) 설정만 있으면 자유 트리로 마이그레이션 (v1.9)
-          tree: p.tree ?? migrateTree(p),
-        });
-      }
-    } catch { /* 기본값 */ }
+    // 방문자는 정규화된 메뉴를 읽고, 실제 설정 편집에서만 서버에 저장한다.
+    const sync = () => setSt(currentMenuSettings());
+    sync();
     setLoaded(true);
-    const sync = () => {
-      try {
-        const raw = getRawSetting(KEY);
-        if (raw) setSt(s => ({ ...s, ...migrateBuiltins(moveHrefs(JSON.parse(raw))) }));
-      } catch { /* 무시 */ }
-    };
     window.addEventListener('ohome-menuset', sync);
     return () => window.removeEventListener('ohome-menuset', sync);
   }, []);

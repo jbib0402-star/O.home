@@ -1,4 +1,5 @@
 .page {
+  --record-accent: #7a99bd;
   --night: #142235;
   --night-deep: #0c1624;
   --cream: #f4ebdc;
@@ -30,6 +31,8 @@
 .deckAnchor { scroll-margin-top: 14px; }
 
 .deck {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(200px, .95fr) minmax(0, 1fr);
   align-items: center;
@@ -42,7 +45,9 @@
   box-shadow: 0 16px 36px #050b1460;
 }
 
-.deck:has(.video) { grid-template-columns: minmax(200px, .95fr) minmax(0, 1fr) minmax(230px, 1.05fr); }
+.deck:has(.video) {
+  grid-template-columns: minmax(245px, 1.2fr) minmax(0, .8fr) minmax(230px, 1fr);
+}
 
 .turntable {
   position: relative;
@@ -50,24 +55,56 @@
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 320px;
-  margin: 0 auto;
-  padding: 6% 15% 6% 7%;
-  aspect-ratio: 1.15;
-  border: 1px solid #8c785457;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #2d3947, #17212d 63%, #101722);
-  box-shadow: inset 0 1px #ffffff24, inset 0 -4px #090e16, 0 12px 24px #050a1366;
+  max-width: 370px;
+  margin: 0 auto 12px;
+  padding: 6% 15% 7% 7%;
+  aspect-ratio: 1.14;
+  border: 1px solid color-mix(in srgb, var(--record-accent) 61%, #364150);
+  border-radius: 15px;
+  background:
+    linear-gradient(144deg, #edf4ff25, transparent 40%, #0b152588 100%),
+    linear-gradient(158deg, #ffffff17, transparent 27%);
+  background-color: color-mix(in srgb, var(--record-accent) 42%, #102030);
+  box-shadow: inset 0 1px #e6f4ff66, inset 0 -3px #020b1266, 0 18px 30px #050a138c;
+  transition: background-color .65s ease, border-color .65s ease;
+}
+
+.turntable::before {
+  position: absolute;
+  z-index: -1;
+  inset: 9px;
+  border: 1px solid #e1ecff23;
+  border-radius: 10px;
+  content: '';
+  pointer-events: none;
+}
+
+.turntable::after {
+  position: absolute;
+  z-index: -1;
+  top: calc(100% - 2px);
+  right: 3px;
+  left: 3px;
+  height: 12px;
+  border: 1px solid #b7c9e332;
+  border-top: 1px solid #cfddf352;
+  border-radius: 0 0 13px 13px;
+  background: linear-gradient(#b9cbdf24, #091321 87%);
+  background-color: color-mix(in srgb, var(--record-accent) 28%, #0f1724);
+  box-shadow: 0 5px 9px #060a12b0;
+  content: '';
+  pointer-events: none;
+  transition: background-color .65s ease;
 }
 
 .platter {
   width: 100%;
   aspect-ratio: 1;
-  padding: 3%;
-  border: 1px solid #68707b;
+  padding: 3.1%;
+  border: 1px solid #bacada;
   border-radius: 50%;
-  background: #131b25;
-  box-shadow: 0 5px 10px #080c11, inset 0 0 0 2px #333d49;
+  background: conic-gradient(from 15deg, #566375, #dce7ed, #78879a, #b6c2cf, #e4eff6, #566375);
+  box-shadow: 0 6px 5px #07101d, 0 11px 13px #050a13aa, inset 0 0 0 2px #526173;
 }
 
 .vinyl,
@@ -77,6 +114,7 @@
 }
 
 .vinyl {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -84,7 +122,20 @@
   animation: record-spin 4s linear infinite paused;
 }
 
+.vinyl::before {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: conic-gradient(from 18deg, transparent 13%, #e6f2ff54 17%, transparent 23% 62%, #e6f2ff36 68%, transparent 73%);
+  mask-image: radial-gradient(circle, transparent 0 23%, #000 26% 66%, transparent 72%);
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition: opacity .45s ease;
+}
+
 .turntable[data-playing='true'] .vinyl { animation-play-state: running; }
+.turntable[data-playing='true'] .vinyl::before { opacity: 1; }
 
 .label {
   position: relative;
@@ -145,22 +196,35 @@
 
 .turntable[data-playing='true'] .tonearm { transform: rotate(29deg); }
 
-.deckLight {
+.deckLight, .pulseIndicator {
   position: absolute;
   right: 8%;
   bottom: 9%;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
   border-radius: 50%;
   background: #a59472;
 }
 
 .turntable[data-playing='true'] .deckLight {
-  background: #ffe0a4;
-  box-shadow: 0 0 8px #ffe0a4a0;
+  background: color-mix(in srgb, var(--record-accent) 49%, #fff);
+  box-shadow: 0 0 7px var(--record-accent);
 }
 
 .track { min-width: 0; }
+.trackDetails { min-width: 0; }
+.displayJacket {
+  width: min(100%, 176px);
+  aspect-ratio: 1;
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid #e6edff68;
+  border-bottom: 3px solid color-mix(in srgb, var(--record-accent) 42%, #101b2b);
+  border-radius: 5px;
+  background: var(--night-deep);
+  box-shadow: 5px 9px 19px #050a1370;
+}
 .track h2 {
   margin: 5px 0;
   color: var(--cream);
@@ -246,6 +310,23 @@
   font-size: 13px;
 }
 
+.playIcon, .cardPlay::before, .videoPreview > span:last-child::before {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  content: '';
+}
+
+.pauseIcon {
+  width: 10px;
+  height: 11px;
+  border-right: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+}
+
 .collection {
   margin-top: 24px;
   padding: clamp(15px, 2.8vw, 28px);
@@ -292,19 +373,20 @@
 
 .choose strong { margin-top: 9px; font-size: 14px; color: var(--ink); }
 .cardArtist { margin-top: 2px; font-size: 12px; color: var(--sub); }
-.sleeve { position: relative; display: block; padding-right: 13%; }
+.sleeve { position: relative; display: block; padding-right: 19%; }
 .sleeveDisc {
   position: absolute;
-  top: 5%;
-  left: 4%;
-  width: 78%;
+  top: 4%;
+  left: 5%;
+  width: 74%;
   aspect-ratio: 1;
-  box-shadow: 1px 4px 8px #0c14263d;
+  border: 1px solid #253345;
+  box-shadow: 1px 4px 8px #0c14266d;
   transition: transform .35s ease;
 }
 
 .card[data-selected='true'] .sleeveDisc,
-.choose:is(:hover, :focus-visible) .sleeveDisc { transform: translateX(20%); }
+.choose:is(:hover, :focus-visible) .sleeveDisc { transform: translateX(27%); }
 
 .jacket {
   position: relative;
@@ -318,7 +400,10 @@
   box-shadow: 1px 5px 10px #0c142638;
 }
 
-.card[data-selected='true'] .jacket { outline: 2px solid #a27839; outline-offset: 2px; }
+.card[data-selected='true'] .jacket {
+  outline: 2px solid color-mix(in srgb, var(--record-accent) 72%, #2d3548);
+  outline-offset: 2px;
+}
 .coverArt {
   display: block;
   width: 100%;
@@ -357,7 +442,14 @@
 @media (max-width: 540px) {
   .header { align-items: center; }
   .deck, .deck:has(.video) { grid-template-columns: minmax(0, 1fr); }
-  .turntable { max-width: 260px; }
+  .turntable { max-width: 300px; }
+  .track:has(.displayJacket) {
+    display: grid;
+    grid-template-columns: minmax(68px, .36fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 13px;
+  }
+  .displayJacket { margin: 0; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collectionHead { flex-wrap: wrap; }
   .search { width: 100%; }
@@ -432,12 +524,6 @@
   color: var(--ink);
 }
 
-.deck {
-  --record-accent: #7a99bd;
-  position: relative;
-  isolation: isolate;
-}
-
 .deck::before {
   position: absolute;
   z-index: -1;
@@ -452,24 +538,20 @@
 
 .pulseRing {
   position: absolute;
-  z-index: -1;
-  inset: 1px;
-  border: 1px solid color-mix(in srgb, var(--record-accent) 70%, #fff);
+  z-index: 1;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--record-accent) 62%, #fff);
   border-radius: inherit;
-  box-shadow: 0 0 12px var(--record-accent), 0 0 27px color-mix(in srgb, var(--record-accent) 65%, transparent);
+  box-shadow: 0 0 8px var(--record-accent), inset 0 0 9px color-mix(in srgb, var(--record-accent) 56%, transparent);
   opacity: 0;
   pointer-events: none;
 }
 
-.turntable {
-  border-color: color-mix(in srgb, var(--record-accent) 60%, #343b48);
-  transition: border-color .65s ease;
-}
-
-.turntable[data-playing='true'] .deckLight {
-  background: color-mix(in srgb, var(--record-accent) 66%, #fff);
-  box-shadow: 0 0 10px var(--record-accent);
-  transition: background-color .65s ease, box-shadow .65s ease;
+.pulseIndicator {
+  z-index: 2;
+  background: color-mix(in srgb, var(--record-accent) 38%, #fff);
+  box-shadow: 0 0 12px var(--record-accent), 0 0 3px #fff;
+  opacity: 0;
 }
 
 .label {
@@ -493,6 +575,6 @@
 .beatActions button:disabled { opacity: .46; cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulseRing { display: none; }
-  .deck::before, .turntable, .turntable[data-playing='true'] .deckLight, .label { transition: none; }
+  .pulseRing, .pulseIndicator, .vinyl::before { display: none; }
+  .deck::before, .turntable, .turntable::after, .label { transition: none; }
 }

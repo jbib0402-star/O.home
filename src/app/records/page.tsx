@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useRef, useState } from 'react';
+import { useDeferredValue, useRef, useState, type CSSProperties } from 'react';
 import { ConfirmModal } from '@/components/ui/Modal';
 import { EditableDesc, PageTitle } from '@/components/ui/PageText';
 import { useAuth } from '@/lib/auth';
@@ -9,6 +9,7 @@ import { RecordEditor } from './RecordEditor';
 import { FolderEditor } from './FolderEditor';
 import { RecordCover } from './RecordCover';
 import { RecordDeck } from './RecordDeck';
+import { useRecordAccent } from './recordPalette';
 import type { RecordCollectionItem, RecordEntry, RecordFolder } from './recordEntry';
 import styles from './records.module.css';
 
@@ -40,6 +41,7 @@ export default function RecordsPage() {
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const inFolder = tracks.filter(entry => activeFilter === ALL || (folderOf(entry)?.id ?? UNFILED) === activeFilter);
   const selected = tracks.find(entry => entry.id === selection?.id) ?? inFolder[0];
+  const accent = useRecordAccent(selected?.youtubeId, selected?.imgId);
   const playbackFolder = selected && folderOf(selected);
   // 검색이나 폴더 탭 변경은 듣고 있는 곡의 재생 순서에 영향을 주지 않는다.
   const queue = playbackFolder ? tracks.filter(entry => entry.folderId === playbackFolder.id) : tracks;
@@ -59,7 +61,8 @@ export default function RecordsPage() {
   };
 
   return (
-    <section className={'page ' + styles.page}>
+    <section className={'page ' + styles.page}
+      style={accent ? { '--record-accent': accent } as CSSProperties : undefined}>
       <header className={'page-head ' + styles.header}>
         <div>
           <PageTitle>레코드 보관함</PageTitle>
@@ -133,7 +136,7 @@ export default function RecordsPage() {
                       <span className={styles.sleeveDisc} aria-hidden="true" />
                       <span className={styles.jacket}>
                         <RecordCover key={entry.imgId ?? entry.youtubeId} videoId={entry.youtubeId} imgId={entry.imgId} lazy />
-                        <span className={styles.cardPlay} aria-hidden="true">▶</span>
+                        <span className={styles.cardPlay} aria-hidden="true" />
                       </span>
                     </span>
                     <strong>{entry.title}</strong>

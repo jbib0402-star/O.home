@@ -182,6 +182,10 @@ begin
   end loop;
 end $$;
 
+revoke all privileges on table public.record_collection from public, anon, authenticated;
+grant select on table public.record_collection to anon, authenticated;
+grant insert, update, delete on table public.record_collection to authenticated;
+
 -- 방명록은 비로그인 방문자도 작성 가능.
 drop policy if exists "insert" on public.guestbook;
 create policy "insert" on public.guestbook

@@ -192,6 +192,7 @@ drop policy if exists "ohome_delete" on storage.objects;
 create policy "ohome_delete" on storage.objects for delete to authenticated
   using (bucket_id = 'ohome' and (owner = auth.uid() or public.is_admin()));
 
+revoke all privileges on table public.record_collection from public, anon, authenticated;
 grant select on public.record_collection to anon, authenticated;
 grant insert, update, delete on public.record_collection to authenticated;
 

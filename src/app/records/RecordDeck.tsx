@@ -190,32 +190,27 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
       </div>
       <div className={styles.track}>
         {entry ? <>
-          <div className={styles.displayJacket}>
-            <RecordCover key={entry.imgId ?? videoId} videoId={videoId} imgId={entry.imgId} />
+          <p className={styles.status} role="status"><span />{status}</p>
+          <h2>{entry.title}</h2>
+          {entry.artist && <p className={styles.artist}>{entry.artist}</p>}
+          {folder && <p className={styles.playbackFolder}>{folder}</p>}
+          {entry.note && <p className={styles.note}>{entry.note}</p>}
+          <div className={styles.controls}>
+            <button type="button" aria-label="이전 곡" disabled={!hasPrevious} onClick={onPrevious}>◂◂</button>
+            <button type="button" className={styles.primary} aria-label={playing ? '일시정지' : '재생'}
+              disabled={playback === 'error' || playback === 'loading'}
+              onClick={playing ? pause : play}>
+              <span className={playing ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="다음 곡" disabled={!hasNext} onClick={onNext}>▸▸</button>
           </div>
-          <div className={styles.trackDetails}>
-            <p className={styles.status} role="status"><span />{status}</p>
-            <h2>{entry.title}</h2>
-            {entry.artist && <p className={styles.artist}>{entry.artist}</p>}
-            {folder && <p className={styles.playbackFolder}>{folder}</p>}
-            {entry.note && <p className={styles.note}>{entry.note}</p>}
-            <div className={styles.controls}>
-              <button type="button" aria-label="이전 곡" disabled={!hasPrevious} onClick={onPrevious}>◂◂</button>
-              <button type="button" className={styles.primary} aria-label={playing ? '일시정지' : '재생'}
-                disabled={playback === 'error' || playback === 'loading'}
-                onClick={playing ? pause : play}>
-                <span className={playing ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
-              </button>
-              <button type="button" aria-label="다음 곡" disabled={!hasNext} onClick={onNext}>▸▸</button>
-            </div>
-            {onSaveBeat && <button type="button" className={styles.beatToggle} aria-expanded={editingBeat}
-              onClick={() => setBeatEditorFor(editingBeat ? undefined : beatKey)}>박자 맞추기</button>}
-            {editingBeat && onSaveBeat && <BeatEditor key={beatKey} playing={playing} saved={entry.beat}
-              readTime={() => player.current?.getCurrentTime()} onSave={onSaveBeat}
-              onClose={() => setBeatEditorFor(undefined)} />}
-            {playback === 'blocked' && <p className={styles.playerHint}>재생 버튼을 한 번 더 눌러 주세요.</p>}
-            {playback === 'error' && <p className={styles.playerHint}>이 페이지에서 영상을 재생할 수 없어요.</p>}
-          </div>
+          {onSaveBeat && <button type="button" className={styles.beatToggle} aria-expanded={editingBeat}
+            onClick={() => setBeatEditorFor(editingBeat ? undefined : beatKey)}>박자 맞추기</button>}
+          {editingBeat && onSaveBeat && <BeatEditor key={beatKey} playing={playing} saved={entry.beat}
+            readTime={() => player.current?.getCurrentTime()} onSave={onSaveBeat}
+            onClose={() => setBeatEditorFor(undefined)} />}
+          {playback === 'blocked' && <p className={styles.playerHint}>재생 버튼을 한 번 더 눌러 주세요.</p>}
+          {playback === 'error' && <p className={styles.playerHint}>이 페이지에서 영상을 재생할 수 없어요.</p>}
         </> : <div className={styles.emptyDeck}>
           <h2>턴테이블</h2>
           <p>모아둔 곡을 고르면 여기서 재생돼요.</p>

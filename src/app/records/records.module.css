@@ -213,18 +213,6 @@
 }
 
 .track { min-width: 0; }
-.trackDetails { min-width: 0; }
-.displayJacket {
-  width: min(100%, 176px);
-  aspect-ratio: 1;
-  margin: 0 0 16px;
-  overflow: hidden;
-  border: 1px solid #e6edff68;
-  border-bottom: 3px solid color-mix(in srgb, var(--record-accent) 42%, #101b2b);
-  border-radius: 5px;
-  background: var(--night-deep);
-  box-shadow: 5px 9px 19px #050a1370;
-}
 .track h2 {
   margin: 5px 0;
   color: var(--cream);
@@ -443,13 +431,6 @@
   .header { align-items: center; }
   .deck, .deck:has(.video) { grid-template-columns: minmax(0, 1fr); }
   .turntable { max-width: 300px; }
-  .track:has(.displayJacket) {
-    display: grid;
-    grid-template-columns: minmax(68px, .36fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 13px;
-  }
-  .displayJacket { margin: 0; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collectionHead { flex-wrap: wrap; }
   .search { width: 100%; }

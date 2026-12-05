@@ -95,6 +95,7 @@ export const COLLECTION_OF: Record<string, string> = {
   'ohome.rels.v1': 'relations',
   'ohome.backup.v1': 'gallery',
   'ohome.road.v1': 'roadview',
+  'ohome.records.v1': 'record_collection',
   'ohome.trpg.v1': 'trpg_logs',
   // TRPG 로그 본문 — 목록 문서와 분리 저장 (v2.0). 목록 노출(listHidden)과 열람 권한(visibility)이
   // Firestore에서는 같은 read 규칙을 타므로(질의로 노출된 문서는 단일 조회도 전부 읽힌다),
@@ -124,7 +125,7 @@ export const COLLECTION_OF: Record<string, string> = {
 export const CONTENT_COLLECTIONS = Object.values(COLLECTION_OF);
 
 /** 항목 배열 비교 — 두 백엔드가 공유하는 diff (바뀐 것만 저장) */
-export function diffList<T extends ListItem>(prev: T[], next: T[]) {
+export function diffList<T extends ListItem>(prev: T[], next: T[], ordered = true) {
   const prevMap = new Map(prev.map((it, i) => [it.id, { it, i }]));
   const nextIds = new Set(next.map(it => it.id));
   const inserts: { item: T; sort: number }[] = [];
@@ -132,7 +133,7 @@ export function diffList<T extends ListItem>(prev: T[], next: T[]) {
   next.forEach((it, i) => {
     const before = prevMap.get(it.id);
     if (!before) inserts.push({ item: it, sort: i });
-    else if (before.i !== i || JSON.stringify(before.it) !== JSON.stringify(it)) updates.push({ item: it, sort: i });
+    else if ((ordered && before.i !== i) || JSON.stringify(before.it) !== JSON.stringify(it)) updates.push({ item: it, sort: i });
   });
   const deletes = prev.filter(it => !nextIds.has(it.id)).map(it => it.id);
   return { inserts, updates, deletes };

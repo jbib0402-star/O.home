@@ -88,6 +88,7 @@ declare content_tables text[] := array[
   'relations',
   'gallery',
   'roadview',
+  'record_collection',
   'trpg_logs',
   'trpg_log_bodies',
   'trpg_chars',
@@ -294,7 +295,7 @@ drop function if exists public.handle_new_user();
 do $$
 declare t text;
 begin
-  foreach t in array array['rp_rooms', 'rp_messages', 'relations', 'posts', 'guestbook'] loop
+  foreach t in array array['rp_rooms', 'rp_messages', 'relations', 'posts', 'guestbook', 'record_collection'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when duplicate_object then null;

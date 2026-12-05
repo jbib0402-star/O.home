@@ -36,7 +36,7 @@ service cloud.firestore {
     // 콘텐츠 컬렉션 목록 — 여기 없는 이름은 아무 권한도 없다
     function isContent(name) {
       return name in [
-        'posts', 'guestbook', 'characters', 'relations', 'gallery', 'roadview',
+        'posts', 'guestbook', 'characters', 'relations', 'gallery', 'roadview', 'record_collection',
         'trpg_logs', 'trpg_log_bodies', 'trpg_chars', 'dotori', 'playlog', 'rp_rooms', 'threads',
         'diary', 'memos', 'commissions', 'applicants', 'moods', 'comments', 'qa_answers', 'rp_messages'
       ];

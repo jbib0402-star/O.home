@@ -4,6 +4,7 @@
 // 브라우저 정책상 소리 재생은 사용자의 첫 클릭부터 시작
 import React, { useEffect, useRef, useState } from 'react';
 import { useBgm } from '@/lib/bgmStore';
+import { BGM_PLAYING, RECORDS_PLAYING } from '@/lib/youtube';
 
 /** 흐르는 글씨 — 재생 중이고 글자가 넘칠 때만 무한 스크롤, 평소엔 말줄임.
  *  넘침 판정은 숨김 측정용 스팬으로 — 마운트 직후(레이아웃·폰트 확정 전) 1회 측정만 하면
@@ -119,6 +120,7 @@ export function BgmPlayer() {
             } else if (e.data === 1) {
               startedRef.current = true;
               setPlaying(true);
+              window.dispatchEvent(new Event(BGM_PLAYING));
             } else if (e.data === 2) {
               setPlaying(false);
             } else if (e.data === -1) {
@@ -192,6 +194,7 @@ export function BgmPlayer() {
   useEffect(() => {
     if (!settings.autoplay || !settings.enabled || tracks.length === 0) return;
     const fire = (ev: Event) => {
+      if (document.querySelector('[data-record-deck]')) return;
       remove();
       // 플레이어 자체를 조작하는 클릭(재생/이전/다음 등)은 버튼 핸들러에 맡김 —
       // 여기서 먼저 재생을 시작하면 곧이어 오는 버튼 click이 "일시정지"로 뒤집힘
@@ -214,6 +217,15 @@ export function BgmPlayer() {
     return remove;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.autoplay, settings.enabled, tracks.length]);
+
+  useEffect(() => {
+    const pause = () => {
+      armedRef.current = false;
+      if (readyRef.current) playerRef.current?.pauseVideo();
+    };
+    window.addEventListener(RECORDS_PLAYING, pause);
+    return () => window.removeEventListener(RECORDS_PLAYING, pause);
+  }, []);
 
   const prev = () => playAt((idxRef.current - 1 + tracks.length) % tracks.length);
 

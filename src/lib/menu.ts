@@ -17,6 +17,7 @@ export const FEATURES: { href: string; label: string }[] = [
   { href: '/gallery', label: '갤러리' },
   { href: '/loadb', label: '로드비' },
   { href: '/music', label: '음악' },
+  { href: '/records', label: '레코드 보관함' },
   { href: '/quick-music', label: '24H 플레이리스트' },
   { href: '/tchars', label: '캐릭터' },   // TRPG 캐릭터 — 자놀 캐릭터와는 href로 구분
   { href: '/trpg', label: '로그 백업' },
@@ -72,6 +73,7 @@ export const DEFAULT_MENU: MenuItem[] = [
     children: [
       { label: '스케줄러', href: '/cal' },
       { label: '다이어리', href: '/diary' },
+      { label: '레코드 보관함', href: '/records' },
       { label: '감상타래', href: '/threads' },
       { label: '메모장', href: '/memo' },
     ],

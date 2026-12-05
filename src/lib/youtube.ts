@@ -19,3 +19,6 @@ export function youtubeVideoId(value: string): string | null {
     return null;
   }
 }
+
+export const BGM_PLAYING = 'ohome:bgm-playing';
+export const RECORDS_PLAYING = 'ohome:records-playing';

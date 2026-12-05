@@ -204,26 +204,10 @@ export function useMenuSettings(): [MenuSettings, (patch: Partial<MenuSettings>)
   const [st, setSt] = useState<MenuSettings>(DEFAULT_MENU_SETTINGS);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    try {
-      const raw = getRawSetting(KEY);
-      if (raw) {
-        const p = migrateBuiltins(moveHrefs(JSON.parse(raw) as Partial<MenuSettings>));
-        try { setSetting(KEY, { ...DEFAULT_MENU_SETTINGS, ...p, tree: p.tree ?? migrateTree(p) }); } catch { /* 무시 */ }
-        setSt({
-          ...DEFAULT_MENU_SETTINGS,
-          ...p,
-          // v1(노출 온오프) 설정만 있으면 자유 트리로 마이그레이션 (v1.9)
-          tree: p.tree ?? migrateTree(p),
-        });
-      }
-    } catch { /* 기본값 */ }
+    // 방문자는 정규화된 메뉴를 읽고, 실제 설정 편집에서만 서버에 저장한다.
+    const sync = () => setSt(currentMenuSettings());
+    sync();
     setLoaded(true);
-    const sync = () => {
-      try {
-        const raw = getRawSetting(KEY);
-        if (raw) setSt(s => ({ ...s, ...migrateBuiltins(moveHrefs(JSON.parse(raw))) }));
-      } catch { /* 무시 */ }
-    };
     window.addEventListener('ohome-menuset', sync);
     return () => window.removeEventListener('ohome-menuset', sync);
   }, []);

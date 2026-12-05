@@ -5,17 +5,19 @@ import { putBlob } from '@/lib/blobStore';
 import { newId } from '@/lib/postStore';
 import { youtubeVideoId } from '@/lib/youtube';
 import { RecordCover } from './RecordCover';
-import type { RecordEntry } from './recordEntry';
+import type { RecordEntry, RecordFolder } from './recordEntry';
 import styles from './records.module.css';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-export function RecordEditor({ entry, userId, onClose, onSave }: {
-  entry?: RecordEntry; userId: string; onClose: () => void; onSave: (record: RecordEntry) => boolean;
+export function RecordEditor({ entry, folders, initialFolderId, userId, onClose, onSave }: {
+  entry?: RecordEntry; folders: RecordFolder[]; initialFolderId?: string; userId: string; onClose: () => void; onSave: (record: RecordEntry) => boolean;
 }) {
   const [url, setUrl] = useState(entry ? 'https://youtu.be/' + entry.youtubeId : '');
   const [title, setTitle] = useState(entry?.title ?? '');
   const [artist, setArtist] = useState(entry?.artist ?? '');
+  const [folderId, setFolderId] = useState(entry ? entry.folderId ?? '' : initialFolderId ?? '');
+  const selectedFolder = folders.find(folder => folder.id === folderId);
   const [note, setNote] = useState(entry?.note ?? '');
   const [imgId, setImgId] = useState(entry?.imgId);
   const [file, setFile] = useState<File>();
@@ -67,7 +69,7 @@ export function RecordEditor({ entry, userId, onClose, onSave }: {
       const ok = onSave({
         id: entry?.id ?? newId(), authorId: entry?.authorId ?? userId,
         date: entry?.date ?? new Date().toISOString(), youtubeId,
-        title: title.trim(), artist: artist.trim(), note: note.trim(), imgId: cover,
+        title: title.trim(), artist: artist.trim(), note: note.trim(), imgId: cover, folderId: selectedFolder?.id,
       });
       if (ok) onClose();
       else setMessage('이미 보관함에 있는 링크이거나 수정할 곡이 삭제됐어요.');
@@ -104,6 +106,14 @@ export function RecordEditor({ entry, userId, onClose, onSave }: {
           <label>아티스트<KInput maxLength={120} value={artist} onChange={e => setArtist(e.target.value)} /></label>
           <label>한 줄 메모<KTextarea rows={2} maxLength={300} value={note}
             placeholder="이 곡을 모아두고 싶은 이유" onChange={e => setNote(e.target.value)} /></label>
+          {folders.length > 0 && (
+            <label>폴더
+              <select value={selectedFolder?.id ?? ''} onChange={e => setFolderId(e.target.value)}>
+                <option value="">미분류</option>
+                {folders.map(folder => <option key={folder.id} value={folder.id}>{folder.title}</option>)}
+              </select>
+            </label>
+          )}
           <div className={styles.coverField}>
             <div className={styles.coverPreview}>
               {file && preview

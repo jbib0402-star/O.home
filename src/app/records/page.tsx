@@ -78,7 +78,12 @@ export default function RecordsPage() {
           onPlay={() => { if (selected && selected.id !== selection?.id) setSelection({ id: selected.id, request: 0 }); }}
           onPrevious={() => { if (previousTrack) choose(previousTrack); }}
           onNext={() => { if (nextTrack) choose(nextTrack); }}
-          onEnded={() => { if (playbackFolder && nextTrack) choose(nextTrack); }} />
+          onEnded={() => { if (playbackFolder && nextTrack) choose(nextTrack); }}
+          onSaveBeat={selected && canEdit(selected) ? beat => {
+            setEntries(latestEntries.current.map(item =>
+              item.kind !== 'folder' && item.id === selected.id && item.youtubeId === selected.youtubeId
+                ? { ...item, beat } : item));
+          } : undefined} />
       </div>
 
       <section className={styles.collection} aria-labelledby="record-collection-heading">
@@ -165,7 +170,10 @@ export default function RecordsPage() {
           if (entry.folderId && !current.some(item => item.kind === 'folder' && item.id === entry.folderId)) {
             entry = { ...entry, folderId: undefined };
           }
-          setEntries(editor.entry ? current.map(item => item.id === entry.id ? entry : item) : [...current, entry]);
+          setEntries(editor.entry ? current.map(item =>
+            item.kind !== 'folder' && item.id === entry.id
+              ? { ...entry, beat: item.youtubeId === entry.youtubeId ? item.beat : undefined }
+              : item) : [...current, entry]);
           if (editor.entry?.youtubeId !== entry.youtubeId && selection?.id === entry.id) setSelection(undefined);
           return true;
         }} />}

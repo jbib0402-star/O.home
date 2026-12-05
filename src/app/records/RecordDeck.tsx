@@ -7,35 +7,61 @@ import styles from './records.module.css';
 type Playback = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'blocked' | 'error';
 type YouTubePlayer = InstanceType<NonNullable<Window['YT']>['Player']>;
 
-export function RecordDeck({ entry, request, hasPrevious, hasNext, onPrevious, onNext }: {
-  entry?: RecordEntry; request: number; hasPrevious: boolean; hasNext: boolean;
-  onPrevious: () => void; onNext: () => void;
+export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded }: {
+  entry?: RecordEntry; folder?: string; request: number; restart: boolean; hasPrevious: boolean; hasNext: boolean;
+  onPlay: () => void; onPrevious: () => void; onNext: () => void; onEnded: () => void;
 }) {
+  const videoId = entry?.youtubeId;
   const [activated, setActivated] = useState(request > 0);
   const [playback, setPlayback] = useState<Playback>(request > 0 ? 'loading' : 'idle');
   const holder = useRef<HTMLDivElement>(null);
   const player = useRef<YouTubePlayer | null>(null);
   const ready = useRef(false);
-  const wantsPlayback = useRef(request > 0);
-  const previousRequest = useRef(request);
-  const videoId = entry?.youtubeId;
+  const loadedVideo = useRef<string | undefined>(undefined);
+  const desired = useRef({ videoId, play: request > 0 });
+  const previousRequest = useRef({ videoId, request });
+  const ended = useRef(onEnded);
+  const started = useRef(onPlay);
+  ended.current = onEnded;
+  started.current = onPlay;
 
   const play = () => {
-    wantsPlayback.current = true;
+    onPlay();
+    desired.current.play = true;
     setActivated(true);
     if (!ready.current) setPlayback('loading');
     else player.current?.playVideo();
   };
 
   useEffect(() => {
-    if (previousRequest.current === request) return;
-    previousRequest.current = request;
-    if (request > 0) play();
-  }, [request]);
+    const before = previousRequest.current;
+    previousRequest.current = { videoId, request };
+    if (!videoId) return;
+    const requested = request > 0 && before.request !== request;
+    const changed = before.videoId !== videoId;
+    if (!requested && !changed) return;
+
+    desired.current = { videoId, play: requested };
+    if (requested) {
+      setActivated(true);
+      if (changed || restart || !ready.current) setPlayback('loading');
+    }
+    if (!ready.current) return;
+    if (changed || (requested && restart)) {
+      loadedVideo.current = videoId;
+      if (requested) player.current?.loadVideoById(videoId);
+      else {
+        setPlayback('idle');
+        player.current?.cueVideoById(videoId);
+      }
+    } else if (requested) {
+      player.current?.playVideo();
+    }
+  }, [videoId, request, restart]);
 
   useEffect(() => {
     const pause = () => {
-      wantsPlayback.current = false;
+      desired.current.play = false;
       if (ready.current) player.current?.pauseVideo();
     };
     window.addEventListener(BGM_PLAYING, pause);
@@ -43,7 +69,7 @@ export function RecordDeck({ entry, request, hasPrevious, hasNext, onPrevious, o
   }, []);
 
   useEffect(() => {
-    if (!activated || !videoId || !holder.current) return;
+    if (!activated || !holder.current) return;
     const container = holder.current;
     const mount = document.createElement('div');
     container.replaceChildren(mount);
@@ -51,34 +77,57 @@ export function RecordDeck({ entry, request, hasPrevious, hasNext, onPrevious, o
     const fail = () => { if (!cancelled) setPlayback('error'); };
     const timeout = window.setTimeout(fail, 15000);
     const init = () => {
-      if (cancelled || player.current || !window.YT?.Player) return;
+      const initialVideoId = desired.current.videoId;
+      if (cancelled || player.current || !window.YT?.Player || !initialVideoId) return;
+      loadedVideo.current = initialVideoId;
       player.current = new window.YT.Player(mount, {
-        videoId,
+        videoId: initialVideoId,
         playerVars: { playsinline: 1, rel: 0, origin: window.location.origin },
         events: {
           onReady: () => {
             if (cancelled) return;
             window.clearTimeout(timeout);
             ready.current = true;
-            if (wantsPlayback.current) player.current?.playVideo();
-            else setPlayback('paused');
+            const next = desired.current;
+            if (next.videoId && next.videoId !== loadedVideo.current) {
+              loadedVideo.current = next.videoId;
+              if (next.play) player.current?.loadVideoById(next.videoId);
+              else player.current?.cueVideoById(next.videoId);
+            } else if (next.play) {
+              player.current?.playVideo();
+            }
+            if (!next.play) setPlayback('idle');
           },
           onStateChange: ({ data }: { data: number }) => {
             if (cancelled) return;
             switch (data) {
-              case 0: setPlayback('ended'); break;
+              case 0:
+                setPlayback('ended');
+                if (desired.current.play) {
+                  desired.current.play = false;
+                  ended.current();
+                }
+                break;
               case 1:
+                desired.current.play = true;
+                started.current();
                 setPlayback('playing');
                 window.dispatchEvent(new Event(RECORDS_PLAYING));
                 break;
               case 2: setPlayback('paused'); break;
               case 3: setPlayback('loading'); break;
+              case 5: setPlayback('idle'); break;
             }
           },
           onAutoplayBlocked: () => { if (!cancelled) setPlayback('blocked'); },
-          onError: () => {
+          onError: ({ data }: { data: number }) => {
             window.clearTimeout(timeout);
             fail();
+            // 제한되거나 삭제된 영상은 폴더에서 건너뛴다.
+            if (!cancelled && desired.current.play && [2, 5, 100, 101, 150].includes(data)) {
+              desired.current.play = false;
+              ended.current();
+            }
           },
         },
       });
@@ -109,11 +158,11 @@ export function RecordDeck({ entry, request, hasPrevious, hasNext, onPrevious, o
       player.current = null;
       container.replaceChildren();
     };
-  }, [activated, videoId]);
+  }, [activated]);
 
   const playing = playback === 'playing';
   const pause = () => {
-    wantsPlayback.current = false;
+    desired.current.play = false;
     if (ready.current) player.current?.pauseVideo();
     else setPlayback('paused');
   };
@@ -138,6 +187,7 @@ export function RecordDeck({ entry, request, hasPrevious, hasNext, onPrevious, o
           <p className={styles.status} role="status"><span />{status}</p>
           <h2>{entry.title}</h2>
           {entry.artist && <p className={styles.artist}>{entry.artist}</p>}
+          {folder && <p className={styles.playbackFolder}>{folder}</p>}
           {entry.note && <p className={styles.note}>{entry.note}</p>}
           <div className={styles.controls}>
             <button type="button" aria-label="이전 곡" disabled={!hasPrevious} onClick={onPrevious}>◂◂</button>

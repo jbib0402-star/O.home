@@ -431,3 +431,68 @@
   background: var(--panel-solid);
   color: var(--ink);
 }
+
+.deck {
+  --record-accent: #7a99bd;
+  position: relative;
+  isolation: isolate;
+}
+
+.deck::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-color: color-mix(in srgb, var(--record-accent) 32%, transparent);
+  mask-image: radial-gradient(ellipse at 17% 34%, #000 0%, transparent 69%);
+  content: '';
+  pointer-events: none;
+  transition: background-color .65s ease;
+}
+
+.pulseRing {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border: 1px solid color-mix(in srgb, var(--record-accent) 70%, #fff);
+  border-radius: inherit;
+  box-shadow: 0 0 12px var(--record-accent), 0 0 27px color-mix(in srgb, var(--record-accent) 65%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.turntable {
+  border-color: color-mix(in srgb, var(--record-accent) 60%, #343b48);
+  transition: border-color .65s ease;
+}
+
+.turntable[data-playing='true'] .deckLight {
+  background: color-mix(in srgb, var(--record-accent) 66%, #fff);
+  box-shadow: 0 0 10px var(--record-accent);
+  transition: background-color .65s ease, box-shadow .65s ease;
+}
+
+.label {
+  background: color-mix(in srgb, var(--record-accent) 70%, var(--gold));
+  border-color: color-mix(in srgb, var(--record-accent) 69%, #fff);
+  transition: background-color .65s ease, border-color .65s ease;
+}
+
+.beatToggle, .beatActions button {
+  padding: 4px 0;
+  color: var(--gold);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.beatToggle { margin-top: 10px; width: fit-content; }
+.beatEditor { display: grid; gap: 4px; margin-top: 4px; }
+.beatActions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.beatActions span { color: var(--cream); font-size: 11px; font-variant-numeric: tabular-nums; }
+.beatActions button:disabled { opacity: .46; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulseRing { display: none; }
+  .deck::before, .turntable, .turntable[data-playing='true'] .deckLight, .label { transition: none; }
+}

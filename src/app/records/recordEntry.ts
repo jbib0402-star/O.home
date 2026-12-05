@@ -1,3 +1,8 @@
+export interface RecordBeat {
+  bpm: number;
+  offset: number;
+}
+
 export interface RecordEntry {
   kind?: 'track';
   id: string;
@@ -7,6 +12,7 @@ export interface RecordEntry {
   note: string;
   imgId?: string;
   folderId?: string;
+  beat?: RecordBeat;
   authorId: string;
   date: string;
 }

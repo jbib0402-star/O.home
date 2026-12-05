@@ -1,17 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { BGM_PLAYING, RECORDS_PLAYING } from '@/lib/youtube';
+import { BeatEditor } from './BeatEditor';
+import { RecordPulse } from './RecordPulse';
+import { useRecordAccent } from './recordPalette';
 import { RecordCover } from './RecordCover';
-import type { RecordEntry } from './recordEntry';
+import type { RecordBeat, RecordEntry } from './recordEntry';
 import styles from './records.module.css';
 
 type Playback = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'blocked' | 'error';
 type YouTubePlayer = InstanceType<NonNullable<Window['YT']>['Player']>;
 
-export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded }: {
+export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded, onSaveBeat }: {
   entry?: RecordEntry; folder?: string; request: number; restart: boolean; hasPrevious: boolean; hasNext: boolean;
-  onPlay: () => void; onPrevious: () => void; onNext: () => void; onEnded: () => void;
+  onPlay: () => void; onPrevious: () => void; onNext: () => void; onEnded: () => void; onSaveBeat?: (beat?: RecordBeat) => void;
 }) {
   const videoId = entry?.youtubeId;
+  const accent = useRecordAccent(videoId, entry?.imgId);
+  const [beatEditorFor, setBeatEditorFor] = useState<string>();
+  const beatKey = entry ? entry.id + ':' + videoId : undefined;
+  const editingBeat = !!beatKey && beatEditorFor === beatKey;
   const [activated, setActivated] = useState(request > 0);
   const [playback, setPlayback] = useState<Playback>(request > 0 ? 'loading' : 'idle');
   const holder = useRef<HTMLDivElement>(null);
@@ -172,8 +179,10 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
   }[playback];
 
   return (
-    <section className={styles.deck} aria-label="턴테이블">
+    <section className={styles.deck} aria-label="턴테이블"
+      style={accent ? { '--record-accent': accent } as CSSProperties : undefined}>
       <div className={styles.turntable} data-playing={playing} aria-hidden="true">
+        <RecordPulse playing={playing} beat={entry?.beat} trackId={entry?.id} player={player} />
         <div className={styles.platter}>
           <div className={styles.vinyl}>
             <div className={styles.label}><RecordCover key={entry?.imgId ?? videoId} videoId={videoId} imgId={entry?.imgId} /></div>
@@ -196,6 +205,11 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
               onClick={playing ? pause : play}>{playing ? 'Ⅱ' : '▶'}</button>
             <button type="button" aria-label="다음 곡" disabled={!hasNext} onClick={onNext}>▸▸</button>
           </div>
+          {onSaveBeat && <button type="button" className={styles.beatToggle} aria-expanded={editingBeat}
+            onClick={() => setBeatEditorFor(editingBeat ? undefined : beatKey)}>박자 맞추기</button>}
+          {editingBeat && onSaveBeat && <BeatEditor key={beatKey} playing={playing} saved={entry.beat}
+            readTime={() => player.current?.getCurrentTime()} onSave={onSaveBeat}
+            onClose={() => setBeatEditorFor(undefined)} />}
           {playback === 'blocked' && <p className={styles.playerHint}>재생 버튼을 한 번 더 눌러 주세요.</p>}
           {playback === 'error' && <p className={styles.playerHint}>이 페이지에서 영상을 재생할 수 없어요.</p>}
         </> : <div className={styles.emptyDeck}>

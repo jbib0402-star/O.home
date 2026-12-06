@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { BGM_PLAYING, RECORDS_PLAYING } from '@/lib/youtube';
 import { BeatEditor } from './BeatEditor';
 import { RecordProgress } from './RecordProgress';
@@ -18,6 +18,8 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
   const [beatEditorFor, setBeatEditorFor] = useState<string>();
   const beatKey = entry ? entry.id + ':' + videoId : undefined;
   const editingBeat = !!beatKey && beatEditorFor === beatKey;
+  const videoPanelId = useId();
+  const [videoOpen, setVideoOpen] = useState(false);
   const [activated, setActivated] = useState(request > 0);
   const [clockVersion, setClockVersion] = useState(0);
   const [playback, setPlayback] = useState<Playback>(request > 0 ? 'loading' : 'idle');
@@ -223,11 +225,17 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
       </div>
       {entry && (
         <div className={styles.video}>
-          <div ref={holder} className={styles.videoFrame} hidden={!activated} />
-          {!activated && <button type="button" className={styles.videoPreview} aria-label="유튜브 영상 재생" onClick={play}>
-            <RecordCover videoId={videoId} /><span aria-hidden="true" />
-          </button>}
-          <a href={'https://www.youtube.com/watch?v=' + entry.youtubeId} target="_blank" rel="noreferrer">YouTube에서 듣기 ↗</a>
+          <button type="button" className={styles.videoToggle} aria-expanded={videoOpen} aria-controls={videoPanelId}
+            onClick={() => setVideoOpen(open => !open)}>
+            YouTube 영상 {videoOpen ? '접기' : '펼치기'} <span aria-hidden="true">{videoOpen ? '▴' : '▾'}</span>
+          </button>
+          <div id={videoPanelId} className={styles.videoPanel} hidden={!videoOpen}>
+            <div ref={holder} className={styles.videoFrame} hidden={!activated} />
+            {!activated && videoOpen && <button type="button" className={styles.videoPreview} aria-label="유튜브 영상 재생" onClick={play}>
+              <RecordCover videoId={videoId} /><span aria-hidden="true" />
+            </button>}
+            <a href={'https://www.youtube.com/watch?v=' + entry.youtubeId} target="_blank" rel="noreferrer">YouTube에서 듣기 ↗</a>
+          </div>
         </div>
       )}
     </section>

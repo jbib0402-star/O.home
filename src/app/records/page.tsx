@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useRef, useState, type CSSProperties } from 'react';
+import { useDeferredValue, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ConfirmModal } from '@/components/ui/Modal';
 import { EditableDesc, PageTitle } from '@/components/ui/PageText';
 import { useAuth } from '@/lib/auth';
@@ -28,6 +28,7 @@ export default function RecordsPage() {
   const [editor, setEditor] = useState<{ entry?: RecordEntry }>();
   const [deleting, setDeleting] = useState<RecordCollectionItem>();
   const deck = useRef<HTMLDivElement>(null);
+  const gallery = useRef<HTMLDivElement>(null);
   const latestEntries = useRef(entries);
   latestEntries.current = entries;
 
@@ -37,6 +38,8 @@ export default function RecordsPage() {
   const folderOf = (entry: RecordEntry) => foldersById.get(entry.folderId ?? '');
   const currentFolder = foldersById.get(folderFilter);
   const activeFilter = currentFolder?.id ?? (folderFilter === UNFILED ? UNFILED : ALL);
+  useEffect(() => { if (gallery.current) gallery.current.scrollTop = 0; }, [activeFilter, search]);
+
   const tracks = entries.filter(item => item.kind !== 'folder')
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const inFolder = tracks.filter(entry => activeFilter === ALL || (folderOf(entry)?.id ?? UNFILED) === activeFilter);
@@ -54,14 +57,14 @@ export default function RecordsPage() {
 
   const choose = (entry: RecordEntry, reveal = false, restart = false) => {
     setSelection(value => ({ id: entry.id, request: (value?.request ?? 0) + 1, restart }));
-    if (reveal) deck.current?.scrollIntoView({
+    if (reveal && window.matchMedia('(max-width: 760px)').matches) deck.current?.scrollIntoView({
       block: 'start',
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   };
 
   return (
-    <section className={'page ' + styles.page}
+    <section className={'page ' + styles.page} data-records-page
       style={accent ? { '--record-accent': accent } as CSSProperties : undefined}>
       <header className={'page-head ' + styles.header}>
         <div>
@@ -125,44 +128,46 @@ export default function RecordsPage() {
               </div>}
             </div>
           )}
-          {visible.length > 0 ? (
-            <ul className={styles.grid}>
-              {visible.map(entry => {
-                const folder = folderOf(entry);
-                return (
-                  <li key={entry.id} className={styles.card} data-selected={selected?.id === entry.id}>
-                    <button type="button" className={styles.choose} aria-current={selected?.id === entry.id ? 'true' : undefined}
-                      onClick={() => choose(entry, true)}>
-                      <span className={styles.sleeve}>
-                        <span className={styles.sleeveDisc} aria-hidden="true" />
-                        <span className={styles.jacket}>
-                          <RecordCover key={entry.imgId ?? entry.youtubeId} videoId={entry.youtubeId} imgId={entry.imgId} lazy />
-                          <span className={styles.cardPlay} aria-hidden="true" />
+          <div ref={gallery} className={styles.galleryScroll} role="region" aria-label="곡 목록" tabIndex={0}>
+            {visible.length > 0 ? (
+              <ul className={styles.grid}>
+                {visible.map(entry => {
+                  const folder = folderOf(entry);
+                  return (
+                    <li key={entry.id} className={styles.card} data-selected={selected?.id === entry.id}>
+                      <button type="button" className={styles.choose} aria-current={selected?.id === entry.id ? 'true' : undefined}
+                        onClick={() => choose(entry, true)}>
+                        <span className={styles.sleeve}>
+                          <span className={styles.sleeveDisc} aria-hidden="true" />
+                          <span className={styles.jacket}>
+                            <RecordCover key={entry.imgId ?? entry.youtubeId} videoId={entry.youtubeId} imgId={entry.imgId} lazy />
+                            <span className={styles.cardPlay} aria-hidden="true" />
+                          </span>
                         </span>
-                      </span>
-                      <strong>{entry.title}</strong>
-                      {entry.artist && <span className={styles.cardArtist}>{entry.artist}</span>}
-                    </button>
-                    <div className={styles.cardFooter}>
-                      <time dateTime={entry.date}>{fmtDate(entry.date)}</time>
-                      {activeFilter === ALL && folder && <button type="button" className={styles.folderTag}
-                        onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>}
-                      {canEdit(entry) && (
-                        <div className={styles.cardActions}>
-                          <button type="button" aria-label={entry.title + ' 수정'} onClick={() => setEditor({ entry })}>수정</button>
-                          <button type="button" aria-label={entry.title + ' 삭제'} onClick={() => setDeleting(entry)}>삭제</button>
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className={styles.empty} role="status">
-              {!loaded ? '보관함을 불러오는 중…' : search ? '검색과 일치하는 곡이 없어요.' : currentFolder ? '이 폴더에 담긴 곡이 없어요.' : '아직 모아둔 곡이 없어요.'}
-            </div>
-          )}
+                        <strong>{entry.title}</strong>
+                        {entry.artist && <span className={styles.cardArtist}>{entry.artist}</span>}
+                      </button>
+                      <div className={styles.cardFooter}>
+                        <time dateTime={entry.date}>{fmtDate(entry.date)}</time>
+                        {activeFilter === ALL && folder && <button type="button" className={styles.folderTag}
+                          onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>}
+                        {canEdit(entry) && (
+                          <div className={styles.cardActions}>
+                            <button type="button" aria-label={entry.title + ' 수정'} onClick={() => setEditor({ entry })}>수정</button>
+                            <button type="button" aria-label={entry.title + ' 삭제'} onClick={() => setDeleting(entry)}>삭제</button>
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className={styles.empty} role="status">
+                {!loaded ? '보관함을 불러오는 중…' : search ? '검색과 일치하는 곡이 없어요.' : currentFolder ? '이 폴더에 담긴 곡이 없어요.' : '아직 모아둔 곡이 없어요.'}
+              </div>
+            )}
+          </div>
         </section>
       </div>
 

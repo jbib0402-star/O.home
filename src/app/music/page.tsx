@@ -55,7 +55,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const [playbackHint, setPlaybackHint] = useState('');
   const [query, setQuery] = useState('');
   const [browsedTicket, setBrowsedTicket] = useState<{
-    id: string; currentId?: string; query: string;
+    id: string; currentId?: string;
   }>();
   const ticketListRef = useRef<HTMLDivElement>(null);
   const lastWheelStep = useRef(0);
@@ -162,9 +162,9 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const current = items.find(it => it.id === currentId) ?? items[0] ?? null;
   const visible = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
-    if (!q) return items;
+    if (!temporary || !q) return items;
     return items.filter(it => [it.title, it.artist, it.note].some(v => v?.toLocaleLowerCase().includes(q)));
-  }, [items, query]);
+  }, [items, query, temporary]);
 
   useEffect(() => {
     if (!items.length) { setCurrentId(null); return; }
@@ -390,7 +390,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
     setItems(next.map((it, index) => ({ ...it, musicOrder: index })));
   };
 
-  const browsing = browsedTicket?.currentId === current?.id && browsedTicket?.query === query ? browsedTicket : undefined;
+  const browsing = browsedTicket?.currentId === current?.id ? browsedTicket : undefined;
   const ticket = visible.find(item => item.id === browsing?.id)
     ?? visible.find(item => item.id === current?.id) ?? visible[0];
   const ticketIndex = visible.findIndex(item => item.id === ticket?.id);
@@ -398,7 +398,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const tickets = temporary ? visible : visible.slice(firstTicket, ticketIndex + 4);
 
   const focusTicket = (item: RoadItem) => {
-    setBrowsedTicket({ id: item.id, currentId: current?.id, query });
+    setBrowsedTicket({ id: item.id, currentId: current?.id });
   };
 
   const moveTicket = (direction: -1 | 1) => {
@@ -424,6 +424,20 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
     list.addEventListener('wheel', listener, { passive: false });
     return () => list.removeEventListener('wheel', listener);
   }, [temporary, theater]);
+
+  const quickAddForm = canAdd && (
+    <form className={temporary ? "music-quick-add" : styles.quickAdd} onSubmit={e => { e.preventDefault(); void addFromLink(); }}>
+      <label htmlFor="music-quick-url">{temporary ? 'YOUTUBE LINK' : '유튜브 링크'}</label>
+      <div>
+        <KInput id="music-quick-url" value={quickUrl} placeholder="유튜브 영상 주소를 붙여넣으세요"
+          onChange={e => setQuickUrl(e.target.value)} />
+        <button className="btn btn-dark" type="submit" disabled={quickAdding || !quickUrl.trim()}>
+          {quickAdding ? '불러오는 중…' : '올리기'}
+        </button>
+      </div>
+      {temporary && <small>링크만 넣으면 제목과 채널명이 자동으로 등록됩니다.</small>}
+    </form>
+  );
 
   return (
     <section className={`page music-page ${temporary ? 'quick-music-page' : styles.cinema}`}
@@ -495,24 +509,13 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
 
         <div className={temporary ? 'panel music-list' : styles.playlist} id={temporary ? undefined : 'music-cinema-playlist'}
           hidden={!temporary && theater} aria-label={temporary ? undefined : '재생목록'} role={temporary ? undefined : 'region'}>
-          {canAdd && <form className={temporary ? "music-quick-add" : styles.quickAdd} onSubmit={e => { e.preventDefault(); void addFromLink(); }}>
-            <label htmlFor="music-quick-url">{temporary ? 'YOUTUBE LINK' : '유튜브 링크'}</label>
-            <div>
-              <KInput id="music-quick-url" value={quickUrl} placeholder="유튜브 영상 주소를 붙여넣으세요"
-                onChange={e => setQuickUrl(e.target.value)} />
-              <button className="btn btn-dark" type="submit" disabled={quickAdding || !quickUrl.trim()}>
-                {quickAdding ? '불러오는 중…' : '올리기'}
-              </button>
-            </div>
-            {temporary && <small>링크만 넣으면 제목과 채널명이 자동으로 등록됩니다.</small>}
-          </form>}
+          {temporary && quickAddForm}
           <div className={temporary ? 'music-list-head' : styles.listHead}>
             <div><b>{temporary ? 'PLAYLIST' : '재생목록'}</b><span>{items.length}{temporary ? ' SONGS' : '개'}</span></div>
-            <div className={temporary ? 'music-list-tools' : styles.listTools}>
-              {canAdd && <button className={temporary ? 'btn btn-dark' : styles.add} onClick={startAdd}>{temporary ? '＋ ADD SONG' : '＋ 영상 추가'}</button>}
-              {temporary ? <SearchBar onSearch={setQuery} /> : <input type="search" aria-label="영상 검색" placeholder="영상 검색"
-                value={query} onChange={event => { setBrowsedTicket(undefined); setQuery(event.target.value); }} />}
-            </div>
+            {temporary ? <div className="music-list-tools">
+              {canAdd && <button className="btn btn-dark" onClick={startAdd}>＋ ADD SONG</button>}
+              <SearchBar onSearch={setQuery} />
+            </div> : canAdd && <button className={styles.add} onClick={startAdd}>＋ 영상 추가</button>}
           </div>
           <div className={temporary ? styles.temporaryLayout : styles.tickets} tabIndex={temporary ? undefined : -1}
             onKeyDown={temporary ? undefined : event => {
@@ -559,7 +562,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
                 data-centered={!temporary && centered || undefined}
                 aria-hidden={!temporary && outside || undefined}
                 style={temporary ? undefined : {
-                  '--ticket-offset': `${offset === 0 ? 0 : Math.sign(offset) * (38 + Math.abs(offset) * 59)}px`,
+                  '--ticket-offset': `${offset === 0 ? 0 : Math.sign(offset) * (38 + Math.abs(offset) * 63)}px`,
                 } as CSSProperties}
                 draggable={temporary && canReorder} onDragStart={() => { if (temporary) setDragId(item.id); }} onDragEnd={() => setDragId(null)}
                 onDragOver={e => { if (temporary && canReorder) e.preventDefault(); }}
@@ -592,9 +595,10 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
             <button type="button" aria-label="다음 티켓" onClick={() => moveTicket(1)} disabled={ticketIndex >= visible.length - 1}>⌄</button>
           </div>}
           {visible.length === 0 && <div className={temporary ? 'music-empty' : styles.listEmpty}>
-            {!temporary && query.trim() ? '검색과 일치하는 영상이 없습니다.' : '등록된 노래가 없습니다'}
+            등록된 노래가 없습니다
           </div>}
           </div>
+          {!temporary && quickAddForm}
         </div>
       </div>
 

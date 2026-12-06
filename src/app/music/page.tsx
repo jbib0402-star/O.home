@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useAuth } from '@/lib/auth';
 import { RoadItem, ROAD_SEED } from '@/lib/galleryStore';
@@ -55,8 +55,12 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const [playbackHint, setPlaybackHint] = useState('');
   const [query, setQuery] = useState('');
   const [browsedTicket, setBrowsedTicket] = useState<{
-    id: string; currentId?: string; query: string; direction: -1 | 1;
+    id: string; currentId?: string; query: string;
   }>();
+  const ticketListRef = useRef<HTMLDivElement>(null);
+  const lastWheelStep = useRef(0);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressTicketClick = useRef(false);
   const [quickUrl, setQuickUrl] = useState('');
   const [quickAdding, setQuickAdding] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -390,18 +394,36 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const ticket = visible.find(item => item.id === browsing?.id)
     ?? visible.find(item => item.id === current?.id) ?? visible[0];
   const ticketIndex = visible.findIndex(item => item.id === ticket?.id);
-  const ticketOrder = items.findIndex(item => item.id === ticket?.id);
-  const tickets = temporary ? visible : ticket ? [ticket] : [];
+  const firstTicket = Math.max(0, ticketIndex - 3);
+  const tickets = temporary ? visible : visible.slice(firstTicket, ticketIndex + 4);
+
+  const focusTicket = (item: RoadItem) => {
+    setBrowsedTicket({ id: item.id, currentId: current?.id, query });
+  };
 
   const moveTicket = (direction: -1 | 1) => {
     const next = visible[ticketIndex + direction];
-    if (next) setBrowsedTicket({ id: next.id, currentId: current?.id, query, direction });
+    if (next) focusTicket(next);
   };
 
-  const moveTicketOrder = (direction: -1 | 1) => {
-    const next = items[ticketOrder + direction];
-    if (ticket && next) reorder(ticket.id, next.id);
-  };
+  const onTicketWheel = useEffectEvent((event: WheelEvent) => {
+    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const direction = event.deltaY < 0 ? -1 : 1;
+    if (!visible[ticketIndex + direction] || ticketIndex < 0) return;
+    event.preventDefault();
+    if (Math.abs(event.deltaY) < 2 && event.deltaMode === 0) return;
+    if (event.timeStamp - lastWheelStep.current < 160 && lastWheelStep.current !== 0) return;
+    lastWheelStep.current = event.timeStamp;
+    moveTicket(direction);
+  });
+
+  useEffect(() => {
+    const list = ticketListRef.current;
+    if (!list) return;
+    const listener = (event: WheelEvent) => onTicketWheel(event);
+    list.addEventListener('wheel', listener, { passive: false });
+    return () => list.removeEventListener('wheel', listener);
+  }, [temporary, theater]);
 
   return (
     <section className={`page music-page ${temporary ? 'quick-music-page' : styles.cinema}`}
@@ -494,24 +516,57 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
           </div>
           <div className={temporary ? styles.temporaryLayout : styles.tickets} tabIndex={temporary ? undefined : -1}
             onKeyDown={temporary ? undefined : event => {
-              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
                 event.preventDefault();
                 event.currentTarget.focus({ preventScroll: true });
-                moveTicket(event.key === 'ArrowLeft' ? -1 : 1);
+                moveTicket(event.key === 'ArrowUp' ? -1 : 1);
               }
             }}>
-          {tickets.map(item => {
+          <div className={temporary ? styles.temporaryLayout : styles.ticketWindow} ref={temporary ? undefined : ticketListRef}
+            hidden={!temporary && !ticket}
+            onTouchStart={temporary ? undefined : event => {
+              suppressTicketClick.current = false;
+              const touch = event.touches.length === 1 ? event.touches[0] : null;
+              touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+            }}
+            onTouchEnd={temporary ? undefined : event => {
+              const start = touchStart.current;
+              touchStart.current = null;
+              if (!start) return;
+              const touch = event.changedTouches[0];
+              const dy = touch.clientY - start.y;
+              if (Math.abs(dy) < 24 || Math.abs(dy) <= Math.abs(touch.clientX - start.x)) return;
+              suppressTicketClick.current = true;
+              moveTicket(dy < 0 ? 1 : -1);
+            }}
+            onTouchCancel={temporary ? undefined : () => { touchStart.current = null; }}
+            onClickCapture={temporary ? undefined : event => {
+              if (suppressTicketClick.current && event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType === 'touch') {
+                event.stopPropagation();
+              }
+              suppressTicketClick.current = false;
+            }}>
+          {tickets.map((item, index) => {
+            const offset = firstTicket + index - ticketIndex;
+            const centered = offset === 0;
+            const outside = Math.abs(offset) > 2;
+            const order = items.findIndex(track => track.id === item.id);
             const active = current?.id === item.id;
             const canEdit = temporary ? !!user : !!item.authorId && item.authorId === user?.id;
             const canDelete = temporary ? !!user : isAdmin || canEdit;
             return (
               <article className={temporary ? `music-item ${active ? 'active' : ''}` : styles.row} data-selected={active} key={item.id}
-                data-direction={temporary ? undefined : browsing?.direction === -1 ? 'previous' : 'next'}
+                data-centered={!temporary && centered || undefined}
+                aria-hidden={!temporary && outside || undefined}
+                style={temporary ? undefined : {
+                  '--ticket-offset': `${offset === 0 ? 0 : Math.sign(offset) * (38 + Math.abs(offset) * 59)}px`,
+                } as CSSProperties}
                 draggable={temporary && canReorder} onDragStart={() => { if (temporary) setDragId(item.id); }} onDragEnd={() => setDragId(null)}
                 onDragOver={e => { if (temporary && canReorder) e.preventDefault(); }}
                 onDrop={() => { if (temporary && dragId) reorder(dragId, item.id); setDragId(null); }}>
                 {temporary && canReorder && <span className="music-grip" aria-label="순서 변경">⠿</span>}
-                <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" onClick={() => selectTrack(item)}>
+                <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" tabIndex={!temporary && outside ? -1 : undefined}
+                  onClick={() => temporary || centered ? selectTrack(item) : focusTicket(item)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" />
                   <span className={temporary ? "music-copy" : styles.copy}><b>{item.title}</b>{item.artist && <span>{item.artist}</span>}{temporary && item.note && <small>{item.note}</small>}</span>
@@ -519,10 +574,10 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
                 </button>
                 {temporary && active && <span className="music-playing-badge">NOW PLAYING</span>}
                 {temporary && <span className="music-row-date">{fmtDate(item.date)}</span>}
-                {(canEdit || canDelete || (!temporary && canReorder)) && <span className={temporary ? "music-actions" : styles.actions}>
+                {(temporary || centered) && (canEdit || canDelete || (!temporary && canReorder)) && <span className={temporary ? "music-actions" : styles.actions}>
                   {!temporary && canReorder && <>
-                    <button type="button" aria-label="재생 순서 앞으로" disabled={ticketOrder <= 0} onClick={() => moveTicketOrder(-1)}>↑</button>
-                    <button type="button" aria-label="재생 순서 뒤로" disabled={ticketOrder >= items.length - 1} onClick={() => moveTicketOrder(1)}>↓</button>
+                    <button type="button" aria-label="재생 순서 앞으로" disabled={order <= 0} onClick={() => reorder(item.id, items[order - 1].id)}>↑</button>
+                    <button type="button" aria-label="재생 순서 뒤로" disabled={order >= items.length - 1} onClick={() => reorder(item.id, items[order + 1].id)}>↓</button>
                   </>}
                   {canEdit && <button onClick={() => startEdit(item)}>{temporary ? 'EDIT' : '수정'}</button>}
                   {canDelete && <button onClick={() => setDeleting(item)}>{temporary ? 'DELETE' : '삭제'}</button>}
@@ -530,10 +585,11 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
               </article>
             );
           })}
+          </div>
           {!temporary && ticket && <div className={styles.ticketNav}>
-            <button type="button" aria-label="이전 티켓" onClick={() => moveTicket(-1)} disabled={ticketIndex <= 0}>‹</button>
+            <button type="button" aria-label="이전 티켓" onClick={() => moveTicket(-1)} disabled={ticketIndex <= 0}>⌃</button>
             <span aria-live="polite" aria-atomic="true">{ticketIndex + 1} / {visible.length}</span>
-            <button type="button" aria-label="다음 티켓" onClick={() => moveTicket(1)} disabled={ticketIndex >= visible.length - 1}>›</button>
+            <button type="button" aria-label="다음 티켓" onClick={() => moveTicket(1)} disabled={ticketIndex >= visible.length - 1}>⌄</button>
           </div>}
           {visible.length === 0 && <div className={temporary ? 'music-empty' : styles.listEmpty}>
             {!temporary && query.trim() ? '검색과 일치하는 영상이 없습니다.' : '등록된 노래가 없습니다'}

@@ -105,7 +105,13 @@
 .quickAdd { border-top: 1px solid var(--film-border); }
 .playlist .listHead { grid-row: 1; }
 .playlist { display: grid; }
-.tickets { display: grid; gap: 12px; padding: 12px; overflow: hidden; }
+.tickets { display: grid; gap: 8px; padding: 8px 12px 12px; }
+.ticketWindow {
+  position: relative;
+  height: 366px;
+  overflow: hidden;
+  touch-action: pan-x pinch-zoom;
+}
 
 .row {
   --ticket-edge: #8197b44f;
@@ -113,16 +119,25 @@
   --ticket-ink: var(--film-ink);
   --ticket-muted: var(--film-muted);
   --ticket-notch: 5px;
-  position: relative;
+  position: absolute;
+  inset: 50% 12px auto;
+  height: 52px;
   display: grid;
-  gap: 6px;
-  padding: 10px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 5px 7px;
   border: 1px solid var(--ticket-edge);
   border-radius: 5px;
   background: var(--ticket-fill);
-  animation: ticket-enter .23s ease-out;
+  transform: translateY(calc(var(--ticket-offset) - 50%));
+  transition: transform .26s cubic-bezier(.22, .78, .24, 1), height .26s ease, inset-inline .26s ease, opacity .26s ease;
 }
-.row[data-direction='previous'] { --ticket-slide: -22px; }
+.row[aria-hidden='true'] { opacity: 0; pointer-events: none; }
+.row[data-centered='true'] {
+  z-index: 1;
+  inset-inline: 0;
+  height: 122px;
+  padding: 8px 10px;
+}
 .row:hover, .row:focus-within { --ticket-edge: #a8bbd594; }
 
 .row[data-selected='true'] {
@@ -151,37 +166,49 @@
 .summary {
   position: relative;
   display: grid;
-  gap: 10px;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
   min-width: 0;
   width: 100%;
+  transition: grid-template-columns .26s ease;
   text-align: left;
 }
 .summary:focus-visible, .actions button:focus-visible { outline: 2px solid var(--ticket-ink); outline-offset: 2px; }
+.row[data-centered='true'] .summary { grid-template-columns: min(39%, 148px) minmax(0, 1fr); }
 .summary img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; background: #09111f; }
 .copy {
   display: grid;
   align-content: center;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
-  min-height: 58px;
-  padding: 9px 13px 3px 2px;
-  border-top: 1px dashed color-mix(in srgb, var(--ticket-muted) 35%, transparent);
+  padding-right: 10px;
 }
-.row[data-selected='true'] .copy {
-  border-top-color: color-mix(in srgb, var(--ticket-muted) 66%, transparent);
+.copy b, .copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.copy > * { overflow-wrap: anywhere; }
-.copy b { color: var(--ticket-ink); font: 600 clamp(17px, 1.45vw, 23px) / 1.3 var(--serif); }
-.copy span { color: var(--ticket-muted); font-size: 12px; }
+.copy b { color: var(--ticket-ink); font: 600 13px / 1.25 var(--serif); }
+.copy span { color: var(--ticket-muted); font-size: 11px; }
+.row[data-centered='true'] .copy b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: clamp(17px, 1.6vw, 23px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .ticketMark {
   position: absolute;
-  bottom: 12px;
-  right: 2px;
+  top: 50%;
+  right: 0;
   width: 0;
   height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 7px solid var(--ticket-ink);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid var(--ticket-ink);
+  transform: translateY(-50%);
 }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .actions button { padding: 3px; color: var(--ticket-muted); font-size: 11px; white-space: nowrap; }
@@ -201,13 +228,8 @@
 .ticketNav button:hover:not(:disabled) { color: var(--film-gold); border-color: var(--film-gold); }
 .ticketNav button:disabled { opacity: .4; cursor: default; }
 
-@keyframes ticket-enter {
-  from { opacity: .35; transform: translateX(var(--ticket-slide, 22px)); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .row { animation: none; }
+  .row, .summary { transition: none; }
 }
 
 .listEmpty { padding: 24px 13px; color: var(--film-muted); font-size: 13px; }

@@ -22,3 +22,4 @@ export function youtubeVideoId(value: string): string | null {
 
 export const BGM_PLAYING = 'ohome:bgm-playing';
 export const RECORDS_PLAYING = 'ohome:records-playing';
+export const MUSIC_PLAYING = 'ohome:music-playing';

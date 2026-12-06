@@ -6,13 +6,14 @@ import { useAuth } from '@/lib/auth';
 import { RoadItem, ROAD_SEED } from '@/lib/galleryStore';
 import { useLocalList, newId, fmtDate } from '@/lib/postStore';
 import { filterSection, sectionSetter } from '@/lib/sectionStore';
-import { youtubeVideoId } from '@/lib/youtube';
+import { BGM_PLAYING, MUSIC_PLAYING, youtubeVideoId } from '@/lib/youtube';
 import { useMenuSettings, MenuPerm } from '@/lib/menuStore';
 import { KInput, KTextarea, SearchBar } from '@/components/ui/Kit';
 import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { EditableDesc, PageTitle } from '@/components/ui/PageText';
 import { useToast } from '@/components/ui/Toast';
 import { putBlob, useBlobUrl } from '@/lib/blobStore';
+import styles from './music.module.css';
 
 const MUSIC_SEC = '__music__';
 const QUICK_KEY = 'ohome.quickmusic.v1';
@@ -50,6 +51,8 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
     .sort((a, b) => (a.musicOrder ?? Number.MAX_SAFE_INTEGER) - (b.musicOrder ?? Number.MAX_SAFE_INTEGER)
       || b.date.localeCompare(a.date));
   const setItems = temporary ? setAll : sectionSetter(all, MUSIC_SEC, setAll);
+  const [theater, setTheater] = useState(false);
+  const [playbackHint, setPlaybackHint] = useState('');
   const [query, setQuery] = useState('');
   const [quickUrl, setQuickUrl] = useState('');
   const [quickAdding, setQuickAdding] = useState(false);
@@ -74,6 +77,9 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const quickFileRef = useRef<HTMLInputElement>(null);
   const quickBg = useBlobUrl(temporary ? quickMeta.bgId : undefined);
   const playerRef = useRef<YTPlayer | null>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const playerReady = useRef(false);
+  const pendingTrack = useRef<string | null>(null);
   const itemsRef = useRef(items);
   const currentRef = useRef(currentId);
   const repeatRef = useRef(repeat);
@@ -173,45 +179,69 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
       }
     }
     const track = list[next] ?? list[0];
+    setPlaybackHint('');
     setCurrentId(track.id);
     currentRef.current = track.id;
-    if (autoplay) playerRef.current?.loadVideoById(track.youtubeId!);
+    if (!playerReady.current && autoplay) pendingTrack.current = track.youtubeId!;
+    else if (autoplay) playerRef.current?.loadVideoById(track.youtubeId!);
     else playerRef.current?.cueVideoById(track.youtubeId!);
   }, []);
 
+  const hasTrack = !!current;
   useEffect(() => {
+    const screen = screenRef.current;
+    if (!hasTrack || !screen) return;
     let cancelled = false;
     const init = () => {
-      if (cancelled || playerRef.current || !window.YT || !current?.youtubeId) return;
-      const mount = document.getElementById('music-youtube-player');
-      if (!mount) return;
+      const track = itemsRef.current.find(item => item.id === currentRef.current) ?? itemsRef.current[0];
+      if (cancelled || playerRef.current || !window.YT?.Player || !track?.youtubeId) return;
+      const mount = document.createElement('div');
+      screen.replaceChildren(mount);
       playerRef.current = new window.YT.Player(mount, {
-        videoId: current.youtubeId,
-        playerVars: { rel: 0, playsinline: 1, controls: 1 },
+        videoId: track.youtubeId,
+        playerVars: { rel: 0, playsinline: 1, controls: 1, origin: window.location.origin },
         events: {
           onReady: () => {
             if (cancelled) return;
+            playerReady.current = true;
             setReady(true);
             playerRef.current?.setVolume(volume);
+            const requested = pendingTrack.current;
+            pendingTrack.current = null;
+            if (requested) playerRef.current?.loadVideoById(requested);
           },
           onStateChange: (event: YTState) => {
-            if (!window.YT) return;
-            if (event.data === window.YT.PlayerState.PLAYING) setPlaying(true);
+            if (cancelled || !window.YT) return;
+            if (event.data === window.YT.PlayerState.PLAYING) {
+              setPlaying(true);
+              setPlaybackHint('');
+              if (!temporary) window.dispatchEvent(new Event(MUSIC_PLAYING));
+            }
             if (event.data === window.YT.PlayerState.PAUSED) setPlaying(false);
             if (event.data === window.YT.PlayerState.ENDED) {
+              setPlaying(false);
               if (repeatRef.current === 'one' && currentRef.current) {
                 const same = itemsRef.current.find(it => it.id === currentRef.current);
                 if (same?.youtubeId) playerRef.current?.loadVideoById(same.youtubeId);
               } else moveTrack(1);
             }
           },
+          onAutoplayBlocked: () => {
+            if (!cancelled && !temporary) setPlaybackHint('영상의 재생 버튼을 눌러 시작해 주세요.');
+          },
+          onError: () => {
+            if (cancelled) return;
+            setPlaying(false);
+            if (!temporary) setPlaybackHint('여기서 재생할 수 없는 영상입니다.');
+          },
         },
       });
     };
+    const prior = window.onYouTubeIframeAPIReady;
+    const onApiReady = () => { prior?.(); init(); };
     if (window.YT?.Player) init();
     else {
-      const prior = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { prior?.(); init(); };
+      window.onYouTubeIframeAPIReady = onApiReady;
       if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
         const script = document.createElement('script');
         script.src = 'https://www.youtube.com/iframe_api';
@@ -219,10 +249,39 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
         document.head.appendChild(script);
       }
     }
-    return () => { cancelled = true; };
-    // 플레이어는 최초 곡으로 한 번만 만든 뒤 API로 곡을 교체한다.
+    return () => {
+      cancelled = true;
+      if (window.onYouTubeIframeAPIReady === onApiReady) window.onYouTubeIframeAPIReady = prior;
+      playerReady.current = false;
+      pendingTrack.current = null;
+      playerRef.current?.destroy();
+      playerRef.current = null;
+      screen.replaceChildren();
+      setReady(false);
+      setPlaying(false);
+    };
+    // 기존 iframe은 영상 선택과 극장 모드 전환에 관계없이 유지한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [!!current]);
+  }, [hasTrack, moveTrack, temporary]);
+
+  useEffect(() => {
+    if (temporary) return;
+    const pause = () => {
+      pendingTrack.current = null;
+      if (playerReady.current) playerRef.current?.pauseVideo();
+    };
+    window.addEventListener(BGM_PLAYING, pause);
+    return () => window.removeEventListener(BGM_PLAYING, pause);
+  }, [temporary]);
+
+  useEffect(() => {
+    if (!theater) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setTheater(false);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [theater]);
 
   useEffect(() => {
     if (!ready || !playing) return;
@@ -233,14 +292,14 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
     return () => window.clearInterval(timer);
   }, [ready, playing]);
 
-  useEffect(() => () => { playerRef.current?.destroy(); playerRef.current = null; }, []);
-
   const selectTrack = (item: RoadItem) => {
     setCurrentId(item.id);
     currentRef.current = item.id;
     setElapsed(0);
     setDuration(0);
-    playerRef.current?.loadVideoById(item.youtubeId!);
+    setPlaybackHint('');
+    if (playerReady.current) playerRef.current?.loadVideoById(item.youtubeId!);
+    else pendingTrack.current = item.youtubeId!;
   };
   const togglePlay = () => playing ? playerRef.current?.pauseVideo() : playerRef.current?.playVideo();
   const changeVolume = (next: number) => { setVolumeState(next); playerRef.current?.setVolume(next); };
@@ -324,7 +383,8 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   };
 
   return (
-    <section className={`page music-page ${temporary ? 'quick-music-page' : ''}`}
+    <section className={`page music-page ${temporary ? 'quick-music-page' : styles.cinema}`}
+      data-music-cinema={!temporary || undefined} data-theater={!temporary && theater}
       style={temporary && quickBg ? { '--quick-bg': `url("${quickBg}")` } as CSSProperties : undefined}>
       <div className="page-head music-page-head">
         <PageTitle>{temporary ? quickMeta.title : 'MUSIC'}</PageTitle>
@@ -336,77 +396,110 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
         </div>}
       </div>
 
-      <div className="panel music-deck">
-        <div className="music-screen"><div id="music-youtube-player" /></div>
-        <div className="music-now">
-          {current ? <>
-            <span className="music-eyebrow">● NOW PLAYING</span>
-            <h2>{current.title}</h2>
-            {current.artist && <p>{current.artist}</p>}
-            {current.note && <small>{current.note}</small>}
-            <div className="music-progress-row">
-              <input aria-label="재생 위치" type="range" min={0} max={Math.max(duration, 1)} step={1} value={Math.min(elapsed, Math.max(duration, 1))}
-                onChange={e => { const v = Number(e.target.value); setElapsed(v); playerRef.current?.seekTo(v, true); }} />
-              <span>{clock(elapsed)} / {clock(duration)}</span>
+      <div className={temporary ? styles.temporaryLayout : styles.layout}>
+        <div className={temporary ? 'panel music-deck' : styles.stage}>
+          <div className={temporary ? 'music-screen' : styles.screen}>
+            <div ref={screenRef} className={styles.videoHost} />
+            {!temporary && !current && <div className={styles.emptyScreen}>등록된 영상이 없습니다.</div>}
+          </div>
+          {temporary ? <div className="music-now">
+            {current ? <>
+              <span className="music-eyebrow">● NOW PLAYING</span>
+              <h2>{current.title}</h2>
+              {current.artist && <p>{current.artist}</p>}
+              {current.note && <small>{current.note}</small>}
+              <div className="music-progress-row">
+                <input aria-label="재생 위치" type="range" min={0} max={Math.max(duration, 1)} step={1} value={Math.min(elapsed, Math.max(duration, 1))}
+                  onChange={e => { const v = Number(e.target.value); setElapsed(v); playerRef.current?.seekTo(v, true); }} />
+                <span>{clock(elapsed)} / {clock(duration)}</span>
+              </div>
+              <div className="music-controls">
+                <button aria-label="이전 곡" onClick={() => moveTrack(-1)}>│◀</button>
+                <button className="primary" aria-label={playing ? '일시정지' : '재생'} onClick={togglePlay}>{playing ? 'Ⅱ' : '▶'}</button>
+                <button aria-label="다음 곡" onClick={() => moveTrack(1)}>▶│</button>
+                <label className="music-volume">♪<input aria-label="음량" type="range" min={0} max={100} value={volume}
+                  onChange={e => changeVolume(Number(e.target.value))} /><span>{volume}</span></label>
+              </div>
+              <div className="music-modes">
+                <button className={repeat !== 'none' ? 'on' : ''} onClick={cycleRepeat}>↻ {repeatLabel}</button>
+                <button className={shuffle ? 'on' : ''} onClick={() => setShuffle(v => !v)}>⌘ 랜덤</button>
+              </div>
+            </> : <div className="music-player-empty"><b>재생목록이 비어 있습니다</b><span>유튜브 주소로 노래를 추가해 주세요</span></div>}
+          </div> : <>
+            <div className={styles.caption}>
+              {current && <div>
+                <h2>{current.title}</h2>
+                {current.artist && <p>{current.artist}</p>}
+                {current.note && <p className={styles.note}>{current.note}</p>}
+              </div>}
+              {current && <div className={styles.controls}>
+                <button type="button" onClick={() => moveTrack(-1)}>이전</button>
+                <button type="button" onClick={() => moveTrack(1)}>다음</button>
+                <button type="button" aria-controls="music-cinema-playlist" aria-expanded={!theater}
+                  className={styles.theater} onClick={() => setTheater(value => !value)}>
+                  {theater ? '재생목록 펼치기' : '극장 모드'}
+                </button>
+              </div>}
             </div>
-            <div className="music-controls">
-              <button aria-label="이전 곡" onClick={() => moveTrack(-1)}>│◀</button>
-              <button className="primary" aria-label={playing ? '일시정지' : '재생'} onClick={togglePlay}>{playing ? 'Ⅱ' : '▶'}</button>
-              <button aria-label="다음 곡" onClick={() => moveTrack(1)}>▶│</button>
-              <label className="music-volume">♪<input aria-label="음량" type="range" min={0} max={100} value={volume}
-                onChange={e => changeVolume(Number(e.target.value))} /><span>{volume}</span></label>
-            </div>
-            <div className="music-modes">
-              <button className={repeat !== 'none' ? 'on' : ''} onClick={cycleRepeat}>↻ {repeatLabel}</button>
-              <button className={shuffle ? 'on' : ''} onClick={() => setShuffle(v => !v)}>⌘ 랜덤</button>
-            </div>
-          </> : <div className="music-player-empty"><b>재생목록이 비어 있습니다</b><span>유튜브 주소로 노래를 추가해 주세요</span></div>}
+            {current && <div className={styles.options}>
+              <button type="button" onClick={cycleRepeat}>↻ {repeatLabel}</button>
+              <button type="button" aria-pressed={shuffle} onClick={() => setShuffle(value => !value)}>랜덤</button>
+              <a href={'https://www.youtube.com/watch?v=' + current.youtubeId} target="_blank" rel="noreferrer">YouTube에서 보기 ↗</a>
+            </div>}
+            {playbackHint && <p role="status" className={styles.playbackHint}>{playbackHint}</p>}
+          </>}
         </div>
-      </div>
 
-      <div className="panel music-list">
-        {canAdd && <form className="music-quick-add" onSubmit={e => { e.preventDefault(); void addFromLink(); }}>
-          <label htmlFor="music-quick-url">YOUTUBE LINK</label>
-          <div>
-            <KInput id="music-quick-url" value={quickUrl} placeholder="유튜브 영상 주소를 붙여넣으세요"
-              onChange={e => setQuickUrl(e.target.value)} />
-            <button className="btn btn-dark" type="submit" disabled={quickAdding || !quickUrl.trim()}>
-              {quickAdding ? '불러오는 중…' : '올리기'}
-            </button>
+        <div className={temporary ? 'panel music-list' : styles.playlist} id={temporary ? undefined : 'music-cinema-playlist'}
+          hidden={!temporary && theater} aria-label={temporary ? undefined : '재생목록'} role={temporary ? undefined : 'region'}>
+          {canAdd && <form className={temporary ? "music-quick-add" : styles.quickAdd} onSubmit={e => { e.preventDefault(); void addFromLink(); }}>
+            <label htmlFor="music-quick-url">{temporary ? 'YOUTUBE LINK' : '유튜브 링크'}</label>
+            <div>
+              <KInput id="music-quick-url" value={quickUrl} placeholder="유튜브 영상 주소를 붙여넣으세요"
+                onChange={e => setQuickUrl(e.target.value)} />
+              <button className="btn btn-dark" type="submit" disabled={quickAdding || !quickUrl.trim()}>
+                {quickAdding ? '불러오는 중…' : '올리기'}
+              </button>
+            </div>
+            {temporary && <small>링크만 넣으면 제목과 채널명이 자동으로 등록됩니다.</small>}
+          </form>}
+          <div className={temporary ? 'music-list-head' : styles.listHead}>
+            <div><b>{temporary ? 'PLAYLIST' : '재생목록'}</b><span>{items.length}{temporary ? ' SONGS' : '개'}</span></div>
+            <div className={temporary ? 'music-list-tools' : styles.listTools}>
+              {canAdd && <button className={temporary ? 'btn btn-dark' : styles.add} onClick={startAdd}>{temporary ? '＋ ADD SONG' : '＋ 영상 추가'}</button>}
+              {temporary ? <SearchBar onSearch={setQuery} /> : <input type="search" aria-label="영상 검색" placeholder="영상 검색"
+                value={query} onChange={event => setQuery(event.target.value)} />}
+            </div>
           </div>
-          <small>링크만 넣으면 제목과 채널명이 자동으로 등록됩니다.</small>
-        </form>}
-        <div className="music-list-head">
-          <div><b>PLAYLIST</b><span>{items.length} SONGS</span></div>
-          <div className="music-list-tools">
-            {canAdd && <button className="btn btn-dark" onClick={startAdd}>＋ ADD SONG</button>}
-            <SearchBar onSearch={setQuery} />
+          <div className={temporary ? styles.temporaryLayout : styles.rows}>
+          {visible.map(item => {
+            const active = current?.id === item.id;
+            const canEdit = temporary ? !!user : !!item.authorId && item.authorId === user?.id;
+            const canDelete = temporary ? !!user : isAdmin || canEdit;
+            return (
+              <article className={temporary ? `music-item ${active ? 'active' : ''}` : styles.row} data-selected={active} key={item.id}
+                draggable={canReorder} onDragStart={() => setDragId(item.id)} onDragEnd={() => setDragId(null)}
+                onDragOver={e => { if (canReorder) e.preventDefault(); }} onDrop={() => reorder(item.id)}>
+                {canReorder && <span className={temporary ? "music-grip" : styles.grip} aria-label="순서 변경">⠿</span>}
+                <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" onClick={() => selectTrack(item)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" />
+                  <span className={temporary ? "music-copy" : styles.copy}><b>{item.title}</b>{item.artist && <span>{item.artist}</span>}{temporary && item.note && <small>{item.note}</small>}</span>
+                </button>
+                {temporary && active && <span className="music-playing-badge">NOW PLAYING</span>}
+                {temporary && <span className="music-row-date">{fmtDate(item.date)}</span>}
+                {(canEdit || canDelete) && <span className={temporary ? "music-actions" : styles.actions}>
+                  {canEdit && <button onClick={() => startEdit(item)}>{temporary ? 'EDIT' : '수정'}</button>}
+                  {canDelete && <button onClick={() => setDeleting(item)}>{temporary ? 'DELETE' : '삭제'}</button>}
+                </span>}
+              </article>
+            );
+          })}
+          {visible.length === 0 && <div className={temporary ? 'music-empty' : styles.listEmpty}>
+            {!temporary && query.trim() ? '검색과 일치하는 영상이 없습니다.' : '등록된 노래가 없습니다'}
+          </div>}
           </div>
         </div>
-        {visible.map(item => {
-          const active = current?.id === item.id;
-          const canEdit = temporary ? !!user : !!item.authorId && item.authorId === user?.id;
-          const canDelete = temporary ? !!user : isAdmin || canEdit;
-          return (
-            <article className={`music-item ${active ? 'active' : ''}`} key={item.id}
-              draggable={canReorder} onDragStart={() => setDragId(item.id)} onDragEnd={() => setDragId(null)}
-              onDragOver={e => { if (canReorder) e.preventDefault(); }} onDrop={() => reorder(item.id)}>
-              {canReorder && <span className="music-grip" aria-label="순서 변경">⠿</span>}
-              <button className="music-summary" type="button" onClick={() => selectTrack(item)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" />
-                <span className="music-copy"><b>{item.title}</b>{item.artist && <span>{item.artist}</span>}{item.note && <small>{item.note}</small>}</span>
-              </button>
-              {active && <span className="music-playing-badge">NOW PLAYING</span>}
-              <span className="music-row-date">{fmtDate(item.date)}</span>
-              {(canEdit || canDelete) && <span className="music-actions">
-                {canEdit && <button onClick={() => startEdit(item)}>EDIT</button>}
-                {canDelete && <button onClick={() => setDeleting(item)}>DELETE</button>}
-              </span>}
-            </article>
-          );
-        })}
-        {visible.length === 0 && <div className="music-empty">등록된 노래가 없습니다</div>}
       </div>
 
       <Modal open={modalOpen} onClose={closeModal} small title={editing ? '노래 수정' : '노래 추가'}

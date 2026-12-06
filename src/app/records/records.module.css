@@ -272,6 +272,22 @@
 }
 
 .video { min-width: 0; text-align: right; }
+.videoToggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid #ffffff32;
+  border-radius: 7px;
+  color: var(--cream);
+  font-size: 12px;
+  text-align: left;
+}
+.videoToggle:hover, .videoToggle:focus-visible { border-color: var(--gold); }
+.videoToggle span { color: var(--gold); }
+.videoPanel { margin-top: 12px; }
+.videoPanel[hidden] { display: none; }
 .videoFrame, .videoPreview {
   width: 100%;
   min-height: 200px;
@@ -424,6 +440,46 @@
 .formMessage { font-size: 12px; color: var(--accent); }
 
 @keyframes record-spin { to { transform: rotate(360deg); } }
+
+@media (width > 760px) {
+  :global(#appMain):has(> [data-records-page]) { scrollbar-gutter: auto; }
+
+  .page[data-records-page] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    padding-bottom: 64px;
+  }
+
+  .workspace { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .deckAnchor {
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .deck:has(.videoToggle[aria-expanded='true']) .turntable {
+    max-width: clamp(145px, calc(100dvh - 550px), 285px);
+  }
+
+  .collection {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+
+  .collection > :not(.galleryScroll) { flex-shrink: 0; }
+
+  .galleryScroll {
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    margin: -4px -8px -4px -4px;
+    padding: 4px 8px 4px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 38%, transparent) transparent;
+  }
+}
 
 @media (max-width: 760px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }

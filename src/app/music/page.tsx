@@ -54,6 +54,9 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const [theater, setTheater] = useState(false);
   const [playbackHint, setPlaybackHint] = useState('');
   const [query, setQuery] = useState('');
+  const [browsedTicket, setBrowsedTicket] = useState<{
+    id: string; currentId?: string; query: string; direction: -1 | 1;
+  }>();
   const [quickUrl, setQuickUrl] = useState('');
   const [quickAdding, setQuickAdding] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -179,6 +182,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
       }
     }
     const track = list[next] ?? list[0];
+    setBrowsedTicket(undefined);
     setPlaybackHint('');
     setCurrentId(track.id);
     currentRef.current = track.id;
@@ -293,6 +297,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   }, [ready, playing]);
 
   const selectTrack = (item: RoadItem) => {
+    setBrowsedTicket(undefined);
     setCurrentId(item.id);
     currentRef.current = item.id;
     setElapsed(0);
@@ -370,16 +375,32 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   };
 
   const canReorder = temporary ? !!user : isAdmin;
-  const reorder = (targetId: string) => {
-    if (!canReorder || !dragId || dragId === targetId) { setDragId(null); return; }
+  const reorder = (fromId: string, targetId: string) => {
+    if (!canReorder || fromId === targetId) return;
     const next = [...items];
-    const from = next.findIndex(it => it.id === dragId);
+    const from = next.findIndex(it => it.id === fromId);
     const to = next.findIndex(it => it.id === targetId);
     if (from < 0 || to < 0) return;
     const [moved] = next.splice(from, 1);
     next.splice(to, 0, moved);
     setItems(next.map((it, index) => ({ ...it, musicOrder: index })));
-    setDragId(null);
+  };
+
+  const browsing = browsedTicket?.currentId === current?.id && browsedTicket?.query === query ? browsedTicket : undefined;
+  const ticket = visible.find(item => item.id === browsing?.id)
+    ?? visible.find(item => item.id === current?.id) ?? visible[0];
+  const ticketIndex = visible.findIndex(item => item.id === ticket?.id);
+  const ticketOrder = items.findIndex(item => item.id === ticket?.id);
+  const tickets = temporary ? visible : ticket ? [ticket] : [];
+
+  const moveTicket = (direction: -1 | 1) => {
+    const next = visible[ticketIndex + direction];
+    if (next) setBrowsedTicket({ id: next.id, currentId: current?.id, query, direction });
+  };
+
+  const moveTicketOrder = (direction: -1 | 1) => {
+    const next = items[ticketOrder + direction];
+    if (ticket && next) reorder(ticket.id, next.id);
   };
 
   return (
@@ -468,19 +489,28 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
             <div className={temporary ? 'music-list-tools' : styles.listTools}>
               {canAdd && <button className={temporary ? 'btn btn-dark' : styles.add} onClick={startAdd}>{temporary ? '＋ ADD SONG' : '＋ 영상 추가'}</button>}
               {temporary ? <SearchBar onSearch={setQuery} /> : <input type="search" aria-label="영상 검색" placeholder="영상 검색"
-                value={query} onChange={event => setQuery(event.target.value)} />}
+                value={query} onChange={event => { setBrowsedTicket(undefined); setQuery(event.target.value); }} />}
             </div>
           </div>
-          <div className={temporary ? styles.temporaryLayout : styles.rows}>
-          {visible.map(item => {
+          <div className={temporary ? styles.temporaryLayout : styles.tickets} tabIndex={temporary ? undefined : -1}
+            onKeyDown={temporary ? undefined : event => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                event.currentTarget.focus({ preventScroll: true });
+                moveTicket(event.key === 'ArrowLeft' ? -1 : 1);
+              }
+            }}>
+          {tickets.map(item => {
             const active = current?.id === item.id;
             const canEdit = temporary ? !!user : !!item.authorId && item.authorId === user?.id;
             const canDelete = temporary ? !!user : isAdmin || canEdit;
             return (
               <article className={temporary ? `music-item ${active ? 'active' : ''}` : styles.row} data-selected={active} key={item.id}
-                draggable={canReorder} onDragStart={() => setDragId(item.id)} onDragEnd={() => setDragId(null)}
-                onDragOver={e => { if (canReorder) e.preventDefault(); }} onDrop={() => reorder(item.id)}>
-                {canReorder && <span className={temporary ? "music-grip" : styles.grip} aria-label="순서 변경">⠿</span>}
+                data-direction={temporary ? undefined : browsing?.direction === -1 ? 'previous' : 'next'}
+                draggable={temporary && canReorder} onDragStart={() => { if (temporary) setDragId(item.id); }} onDragEnd={() => setDragId(null)}
+                onDragOver={e => { if (temporary && canReorder) e.preventDefault(); }}
+                onDrop={() => { if (temporary && dragId) reorder(dragId, item.id); setDragId(null); }}>
+                {temporary && canReorder && <span className="music-grip" aria-label="순서 변경">⠿</span>}
                 <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" onClick={() => selectTrack(item)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" />
@@ -489,13 +519,22 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
                 </button>
                 {temporary && active && <span className="music-playing-badge">NOW PLAYING</span>}
                 {temporary && <span className="music-row-date">{fmtDate(item.date)}</span>}
-                {(canEdit || canDelete) && <span className={temporary ? "music-actions" : styles.actions}>
+                {(canEdit || canDelete || (!temporary && canReorder)) && <span className={temporary ? "music-actions" : styles.actions}>
+                  {!temporary && canReorder && <>
+                    <button type="button" aria-label="재생 순서 앞으로" disabled={ticketOrder <= 0} onClick={() => moveTicketOrder(-1)}>↑</button>
+                    <button type="button" aria-label="재생 순서 뒤로" disabled={ticketOrder >= items.length - 1} onClick={() => moveTicketOrder(1)}>↓</button>
+                  </>}
                   {canEdit && <button onClick={() => startEdit(item)}>{temporary ? 'EDIT' : '수정'}</button>}
                   {canDelete && <button onClick={() => setDeleting(item)}>{temporary ? 'DELETE' : '삭제'}</button>}
                 </span>}
               </article>
             );
           })}
+          {!temporary && ticket && <div className={styles.ticketNav}>
+            <button type="button" aria-label="이전 티켓" onClick={() => moveTicket(-1)} disabled={ticketIndex <= 0}>‹</button>
+            <span aria-live="polite" aria-atomic="true">{ticketIndex + 1} / {visible.length}</span>
+            <button type="button" aria-label="다음 티켓" onClick={() => moveTicket(1)} disabled={ticketIndex >= visible.length - 1}>›</button>
+          </div>}
           {visible.length === 0 && <div className={temporary ? 'music-empty' : styles.listEmpty}>
             {!temporary && query.trim() ? '검색과 일치하는 영상이 없습니다.' : '등록된 노래가 없습니다'}
           </div>}

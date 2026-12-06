@@ -485,6 +485,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" />
                   <span className={temporary ? "music-copy" : styles.copy}><b>{item.title}</b>{item.artist && <span>{item.artist}</span>}{temporary && item.note && <small>{item.note}</small>}</span>
+                  {!temporary && active && <span className={styles.ticketMark} aria-hidden="true" />}
                 </button>
                 {temporary && active && <span className="music-playing-badge">NOW PLAYING</span>}
                 {temporary && <span className="music-row-date">{fmtDate(item.date)}</span>}

@@ -73,96 +73,98 @@ export default function RecordsPage() {
         </button>}
       </header>
 
-      <div ref={deck} className={styles.deckAnchor} data-record-deck>
-        <RecordDeck key={selected ? 'track' : 'empty'} entry={selected} folder={playbackFolder?.title}
-          request={selection?.id === selected?.id ? selection?.request ?? 0 : 0}
-          restart={selection?.id === selected?.id && selection?.restart === true}
-          hasPrevious={!!previousTrack} hasNext={!!nextTrack && !!selected}
-          onPlay={() => { if (selected && selected.id !== selection?.id) setSelection({ id: selected.id, request: 0 }); }}
-          onPrevious={() => { if (previousTrack) choose(previousTrack); }}
-          onNext={() => { if (nextTrack) choose(nextTrack); }}
-          onEnded={() => { if (playbackFolder && nextTrack) choose(nextTrack); }}
-          onSaveBeat={selected && canEdit(selected) ? beat => {
-            setEntries(latestEntries.current.map(item =>
-              item.kind !== 'folder' && item.id === selected.id && item.youtubeId === selected.youtubeId
-                ? { ...item, beat } : item));
-          } : undefined} />
-      </div>
+      <div className={styles.workspace}>
+        <div ref={deck} className={styles.deckAnchor} data-record-deck>
+          <RecordDeck key={selected ? 'track' : 'empty'} entry={selected} folder={playbackFolder?.title}
+            request={selection?.id === selected?.id ? selection?.request ?? 0 : 0}
+            restart={selection?.id === selected?.id && selection?.restart === true}
+            hasPrevious={!!previousTrack} hasNext={!!nextTrack && !!selected}
+            onPlay={() => { if (selected && selected.id !== selection?.id) setSelection({ id: selected.id, request: 0 }); }}
+            onPrevious={() => { if (previousTrack) choose(previousTrack); }}
+            onNext={() => { if (nextTrack) choose(nextTrack); }}
+            onEnded={() => { if (playbackFolder && nextTrack) choose(nextTrack); }}
+            onSaveBeat={selected && canEdit(selected) ? beat => {
+              setEntries(latestEntries.current.map(item =>
+                item.kind !== 'folder' && item.id === selected.id && item.youtubeId === selected.youtubeId
+                  ? { ...item, beat } : item));
+            } : undefined} />
+        </div>
 
-      <section className={styles.collection} aria-labelledby="record-collection-heading">
-        <header className={styles.collectionHead}>
-          <div className={styles.collectionTitle}>
-            <h2 id="record-collection-heading">{currentFolder?.title ?? (activeFilter === UNFILED ? '미분류 곡' : '모아둔 곡')}</h2>
-            {loaded && <span>{inFolder.length}곡</span>}
-          </div>
-          {tracks.length > 0 && <input className={styles.search} type="search"
-            aria-label="모아둔 곡 검색" placeholder="곡, 아티스트, 메모 검색"
-            value={query} onChange={e => setQuery(e.target.value)} />}
-        </header>
-        {(folders.length > 0 || user) && (
-          <div className={styles.folderBar}>
-            <div className={styles.folderFilters} role="group" aria-label="폴더 선택">
-              <button type="button" aria-pressed={activeFilter === ALL} onClick={() => setFolderFilter(ALL)}>전체</button>
-              {folders.map(folder => (
-                <button key={folder.id} type="button" aria-pressed={activeFilter === folder.id}
-                  onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>
-              ))}
-              {folders.length > 0 && <button type="button" aria-pressed={activeFilter === UNFILED}
-                onClick={() => setFolderFilter(UNFILED)}>미분류</button>}
+        <section className={styles.collection} aria-labelledby="record-collection-heading">
+          <header className={styles.collectionHead}>
+            <div className={styles.collectionTitle}>
+              <h2 id="record-collection-heading">{currentFolder?.title ?? (activeFilter === UNFILED ? '미분류 곡' : '모아둔 곡')}</h2>
+              {loaded && <span>{inFolder.length}곡</span>}
             </div>
-            {user && <button type="button" className={styles.newFolder} disabled={!loaded}
-              onClick={() => setFolderEditor({})}>＋ 폴더 추가</button>}
-          </div>
-        )}
-        {currentFolder && (
-          <div className={styles.folderToolbar}>
-            <button type="button" className={styles.playFolder} disabled={!inFolder.length}
-              onClick={() => choose(inFolder[0], true, true)}><span aria-hidden="true">▶</span> 폴더 이어듣기</button>
-            {canEdit(currentFolder) && <div className={styles.cardActions}>
-              <button type="button" onClick={() => setFolderEditor({ folder: currentFolder })}>이름 변경</button>
-              <button type="button" onClick={() => setDeleting(currentFolder)}>폴더 삭제</button>
-            </div>}
-          </div>
-        )}
-        {visible.length > 0 ? (
-          <ul className={styles.grid}>
-            {visible.map(entry => {
-              const folder = folderOf(entry);
-              return (
-                <li key={entry.id} className={styles.card} data-selected={selected?.id === entry.id}>
-                  <button type="button" className={styles.choose} aria-current={selected?.id === entry.id ? 'true' : undefined}
-                    onClick={() => choose(entry, true)}>
-                    <span className={styles.sleeve}>
-                      <span className={styles.sleeveDisc} aria-hidden="true" />
-                      <span className={styles.jacket}>
-                        <RecordCover key={entry.imgId ?? entry.youtubeId} videoId={entry.youtubeId} imgId={entry.imgId} lazy />
-                        <span className={styles.cardPlay} aria-hidden="true" />
+            {tracks.length > 0 && <input className={styles.search} type="search"
+              aria-label="모아둔 곡 검색" placeholder="곡, 아티스트, 메모 검색"
+              value={query} onChange={e => setQuery(e.target.value)} />}
+          </header>
+          {(folders.length > 0 || user) && (
+            <div className={styles.folderBar}>
+              <div className={styles.folderFilters} role="group" aria-label="폴더 선택">
+                <button type="button" aria-pressed={activeFilter === ALL} onClick={() => setFolderFilter(ALL)}>전체</button>
+                {folders.map(folder => (
+                  <button key={folder.id} type="button" aria-pressed={activeFilter === folder.id}
+                    onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>
+                ))}
+                {folders.length > 0 && <button type="button" aria-pressed={activeFilter === UNFILED}
+                  onClick={() => setFolderFilter(UNFILED)}>미분류</button>}
+              </div>
+              {user && <button type="button" className={styles.newFolder} disabled={!loaded}
+                onClick={() => setFolderEditor({})}>＋ 폴더 추가</button>}
+            </div>
+          )}
+          {currentFolder && (
+            <div className={styles.folderToolbar}>
+              <button type="button" className={styles.playFolder} disabled={!inFolder.length}
+                onClick={() => choose(inFolder[0], true, true)}><span aria-hidden="true">▶</span> 폴더 이어듣기</button>
+              {canEdit(currentFolder) && <div className={styles.cardActions}>
+                <button type="button" onClick={() => setFolderEditor({ folder: currentFolder })}>이름 변경</button>
+                <button type="button" onClick={() => setDeleting(currentFolder)}>폴더 삭제</button>
+              </div>}
+            </div>
+          )}
+          {visible.length > 0 ? (
+            <ul className={styles.grid}>
+              {visible.map(entry => {
+                const folder = folderOf(entry);
+                return (
+                  <li key={entry.id} className={styles.card} data-selected={selected?.id === entry.id}>
+                    <button type="button" className={styles.choose} aria-current={selected?.id === entry.id ? 'true' : undefined}
+                      onClick={() => choose(entry, true)}>
+                      <span className={styles.sleeve}>
+                        <span className={styles.sleeveDisc} aria-hidden="true" />
+                        <span className={styles.jacket}>
+                          <RecordCover key={entry.imgId ?? entry.youtubeId} videoId={entry.youtubeId} imgId={entry.imgId} lazy />
+                          <span className={styles.cardPlay} aria-hidden="true" />
+                        </span>
                       </span>
-                    </span>
-                    <strong>{entry.title}</strong>
-                    {entry.artist && <span className={styles.cardArtist}>{entry.artist}</span>}
-                  </button>
-                  <div className={styles.cardFooter}>
-                    <time dateTime={entry.date}>{fmtDate(entry.date)}</time>
-                    {activeFilter === ALL && folder && <button type="button" className={styles.folderTag}
-                      onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>}
-                    {canEdit(entry) && (
-                      <div className={styles.cardActions}>
-                        <button type="button" aria-label={entry.title + ' 수정'} onClick={() => setEditor({ entry })}>수정</button>
-                        <button type="button" aria-label={entry.title + ' 삭제'} onClick={() => setDeleting(entry)}>삭제</button>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className={styles.empty} role="status">
-            {!loaded ? '보관함을 불러오는 중…' : search ? '검색과 일치하는 곡이 없어요.' : currentFolder ? '이 폴더에 담긴 곡이 없어요.' : '아직 모아둔 곡이 없어요.'}
-          </div>
-        )}
-      </section>
+                      <strong>{entry.title}</strong>
+                      {entry.artist && <span className={styles.cardArtist}>{entry.artist}</span>}
+                    </button>
+                    <div className={styles.cardFooter}>
+                      <time dateTime={entry.date}>{fmtDate(entry.date)}</time>
+                      {activeFilter === ALL && folder && <button type="button" className={styles.folderTag}
+                        onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>}
+                      {canEdit(entry) && (
+                        <div className={styles.cardActions}>
+                          <button type="button" aria-label={entry.title + ' 수정'} onClick={() => setEditor({ entry })}>수정</button>
+                          <button type="button" aria-label={entry.title + ' 삭제'} onClick={() => setDeleting(entry)}>삭제</button>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className={styles.empty} role="status">
+              {!loaded ? '보관함을 불러오는 중…' : search ? '검색과 일치하는 곡이 없어요.' : currentFolder ? '이 폴더에 담긴 곡이 없어요.' : '아직 모아둔 곡이 없어요.'}
+            </div>
+          )}
+        </section>
+      </div>
 
       {editor && user && <RecordEditor entry={editor.entry} folders={folders} initialFolderId={currentFolder?.id}
         userId={user.id} onClose={() => setEditor(undefined)}

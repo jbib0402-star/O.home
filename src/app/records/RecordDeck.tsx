@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BGM_PLAYING, RECORDS_PLAYING } from '@/lib/youtube';
 import { BeatEditor } from './BeatEditor';
+import { RecordProgress } from './RecordProgress';
 import { RecordPulse } from './RecordPulse';
 import { RecordCover } from './RecordCover';
 import type { RecordBeat, RecordEntry } from './recordEntry';
@@ -18,6 +19,7 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
   const beatKey = entry ? entry.id + ':' + videoId : undefined;
   const editingBeat = !!beatKey && beatEditorFor === beatKey;
   const [activated, setActivated] = useState(request > 0);
+  const [clockVersion, setClockVersion] = useState(0);
   const [playback, setPlayback] = useState<Playback>(request > 0 ? 'loading' : 'idle');
   const holder = useRef<HTMLDivElement>(null);
   const player = useRef<YouTubePlayer | null>(null);
@@ -53,6 +55,7 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
     }
     if (!ready.current) return;
     if (changed || (requested && restart)) {
+      setClockVersion(value => value + 1);
       loadedVideo.current = videoId;
       if (requested) player.current?.loadVideoById(videoId);
       else {
@@ -204,6 +207,8 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
             </button>
             <button type="button" aria-label="다음 곡" disabled={!hasNext} onClick={onNext}>▸▸</button>
           </div>
+          <RecordProgress key={videoId + ':' + clockVersion} player={player}
+            active={playing || playback === 'paused' || playback === 'ended'} ended={playback === 'ended'} />
           {onSaveBeat && <button type="button" className={styles.beatToggle} aria-expanded={editingBeat}
             onClick={() => setBeatEditorFor(editingBeat ? undefined : beatKey)}>박자 맞추기</button>}
           {editingBeat && onSaveBeat && <BeatEditor key={beatKey} playing={playing} saved={entry.beat}

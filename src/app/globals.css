@@ -261,7 +261,17 @@ a{color:inherit;text-decoration:none}
 .searchbar.light button{color:var(--sub)}
 .searchbar.light button:hover{background:#eef0f2;color:var(--ink)}
 
-.panel{background:var(--panel);border-radius:var(--radius);box-shadow:var(--sh-md);padding:22px;overflow:hidden}
+.panel{
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb,#eef7ff 82%,transparent) 0%,
+      color-mix(in srgb,#dceaff 74%,transparent) 54%,
+      color-mix(in srgb,#c8b9ed 58%,transparent) 100%);
+  border:1px solid rgba(224,239,255,.78);
+  border-radius:var(--radius);box-shadow:var(--sh-md),inset 1px 1px 0 rgba(255,255,255,.36);
+  backdrop-filter:blur(12px) saturate(118%);-webkit-backdrop-filter:blur(12px) saturate(118%);
+  padding:22px;overflow:hidden
+}
 .hint{font-size:calc(11px*var(--fs,1));color:var(--faint);margin-top:8px}
 
 /* ---------- 커스텀 UI 킷 (7장 — 기본 UI 전면 대체) ---------- */
@@ -835,7 +845,14 @@ body.edit-on .main-grid{grid-template-columns:230px 1fr 260px}
    안 정하면 --wg-* 가 카드 색을 그대로 가리키므로 지금까지와 똑같이 보인다.
    테두리는 --wg-bd-w 가 0px이라 켜기 전에는 그려지지 않는다(그림자만). */
 .widget{padding:16px;margin-bottom:14px;container-type:inline-size;overflow:hidden;
-  background:var(--wg-bg);color:var(--wg-fg);border:var(--wg-bd-w) solid var(--wg-bd)}
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb,#eef7ff 82%,transparent) 0%,
+      color-mix(in srgb,#dceaff 74%,transparent) 54%,
+      color-mix(in srgb,#c8b9ed 58%,transparent) 100%);
+  color:var(--wg-fg);border:1px solid rgba(224,239,255,.78);
+  box-shadow:var(--sh-md),inset 1px 1px 0 rgba(255,255,255,.36);
+  backdrop-filter:blur(12px) saturate(118%);-webkit-backdrop-filter:blur(12px) saturate(118%)}
 .widget h4{font-size:calc(11.5px*var(--fs,1));letter-spacing:.12em;color:var(--wg-title);margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
 .widget h4 .more{font-size:calc(10px*var(--fs,1));color:var(--wg-title);cursor:var(--cur-pointer,pointer);flex-shrink:0;white-space:nowrap}
 .main-grid .g2{align-items:start}
@@ -1529,11 +1546,17 @@ body.edit-on .main-grid.gridlines .wgt{outline-offset:0}
 .roadview-item .art img{display:block;max-width:100%;height:auto;margin:0 auto}
 .roadview-item .art .meta{position:absolute;left:18px;bottom:14px;color:#fff;z-index:3;font-size:calc(11px*var(--fs,1))}
 .roadview-item .art .meta b{display:block;font-size:calc(15px*var(--fs,1));letter-spacing:.06em}
-.panel.roadview-item{background:transparent}
-.roadview-item>.rv-head,.roadview-item>.art{background:var(--panel)}
+.panel.roadview-item{
+  background:transparent;border:1px solid rgba(224,239,255,.68);
+  box-shadow:var(--sh-md),inset 1px 1px 0 rgba(255,255,255,.28)
+}
+.roadview-item>.rv-head,.roadview-item>.art{
+  background:linear-gradient(135deg,rgba(238,247,255,.78),rgba(220,234,255,.68) 58%,rgba(200,185,237,.5));
+  backdrop-filter:blur(12px) saturate(118%);-webkit-backdrop-filter:blur(12px) saturate(118%)
+}
 .roadview-item>.cmt-side{
-  background:color-mix(in srgb,var(--panel-solid) 86%,transparent);
-  backdrop-filter:blur(5px);
+  background:linear-gradient(155deg,rgba(238,247,255,.76),rgba(214,229,252,.66) 62%,rgba(190,177,227,.48));
+  backdrop-filter:blur(12px) saturate(118%);-webkit-backdrop-filter:blur(12px) saturate(118%);
 }
 
 /* 댓글 입력창은 항상 사이드 맨 아래 — 그림이 세로로 길어도 리스트가 내부 스크롤로 흡수 */

@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 53711)
-Total output lines: 2418
-
 /* ==========================================================
    개인홈 — 전역 스타일 (0차 뼈대)
    프로토타입(개인홈_프로토타입_2.html)의 클래스·스타일을 그대로 계승.
@@ -698,7 +695,1055 @@ a{color:inherit;text-decoration:none}
 
 /* 설치 화면은 앱 셸(#appMain) 바깥, body 직속이라 스크롤을 여기서 맡는다
    (body가 height:100vh·overflow:hidden — 안 그러면 긴 단계에서 아래가 아예 안 보임).
-   가운데 정렬은 place-items 대신 margin:auto — 내용이 길…23711 tokens truncated…x 0}
+   가운데 정렬은 place-items 대신 margin:auto — 내용이 길 때 위쪽이 잘려 못 보는 것을 막는다 */
+.setup-wrap{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;justify-content:center;padding:40px 20px}
+.setup-box{width:min(460px,100%);padding:34px 32px;margin:auto}
+.setup-box.wide{width:min(620px,100%)}
+/* 단계 목록 — 실제 순서가 있는 절차라 번호를 붙인다 */
+.setup-steps{list-style:none;counter-reset:st;margin:22px 0 0;padding:0;display:grid;gap:22px}
+.setup-steps > li{counter-increment:st;position:relative;padding-left:38px;min-width:0}
+.setup-steps > li::before{
+  content:counter(st);position:absolute;left:0;top:0;width:25px;height:25px;border-radius:50%;
+  display:grid;place-items:center;font-size:calc(11.5px*var(--fs,1));font-weight:700;
+  color:var(--accent);border:1.5px solid var(--line);background:var(--panel-solid,#fff);
+}
+.setup-steps > li > b{display:block;font-size:calc(13.5px*var(--fs,1));margin-bottom:3px}
+.setup-steps > li > small{display:block;font-size:calc(11.5px*var(--fs,1));color:var(--faint);line-height:1.65;margin-bottom:8px}
+.setup-steps .k-label{margin:10px 0 4px}
+.setup-sql{
+  margin:10px 0 0;padding:12px 14px;max-height:240px;overflow:auto;
+  background:var(--code-bg,#f1f2f4);border:1px solid var(--line);border-radius:9px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.6;white-space:pre;color:var(--sub);
+}
+/* 설치 화면 — 콘솔에서 골라야 하는 항목(에디션·리전 등)을 눈에 띄게 */
+.setup-picks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.setup-picks > li{
+  padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius-s);
+  background:var(--panel-solid,rgba(255,255,255,.03));
+  font-size:calc(12px*var(--fs,1));line-height:1.6;
+  min-width:0;   /* 그리드 칸은 기본이 내용 너비 — 안 주면 안쪽 명령어 블록이 카드를 밀어 넓힌다 */
+}
+.setup-picks em{
+  display:block;font-style:normal;margin-top:3px;
+  font-size:calc(11px*var(--fs,1));color:var(--faint);line-height:1.6;
+}
+.setup-picks .warn{color:var(--accent);font-weight:600}
+.setup-ok{margin-top:12px;font-size:calc(11.5px*var(--fs,1));color:var(--accent);font-weight:600}
+.setup-back{width:100%;justify-content:center;margin-top:10px;font-size:11px}
+/* 백엔드 선택 카드 (Supabase / Firebase) */
+.setup-pick{
+  display:block;width:100%;text-align:left;margin-top:10px;padding:16px 18px;
+  border:1.5px solid var(--line);border-radius:var(--radius-s);background:var(--panel-solid,#fff);transition:.15s;
+}
+.setup-pick:hover{border-color:var(--accent);transform:translateY(-1px)}
+.setup-pick b{display:block;font-size:calc(14px*var(--fs,1));margin-bottom:3px}
+.setup-pick small{display:block;font-size:calc(11.5px*var(--fs,1));color:var(--faint);line-height:1.65}
+/* 규칙 복사 버튼 줄 */
+.setup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.setup-row .btn{height:33px;padding:0 14px;font-size:11px;display:inline-flex;align-items:center;text-decoration:none}
+/* 설정 등록 두 갈래 (파일 올리기 / 환경변수) */
+.setup-way{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--panel-solid,#fff)}
+.setup-way > b{display:block;font-size:calc(12.5px*var(--fs,1));margin-bottom:4px}
+.setup-way > p{margin:0;font-size:calc(11.5px*var(--fs,1));color:var(--faint);line-height:1.65}
+.setup-box h1{font-family:var(--serif);font-size:calc(34px*var(--fs,1));letter-spacing:.22em;color:var(--ink);text-align:center}
+.setup-box .d{font-size:calc(11.5px*var(--fs,1));color:var(--faint);text-align:center;margin:6px 0 22px}
+.setup-box .k-label{display:block;margin:12px 0 5px}
+.setup-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setup-sep{height:1px;background:var(--line);margin:20px 0 14px}
+.setup-err{margin-top:12px;font-size:calc(11.5px*var(--fs,1));color:var(--accent)}
+.setup-go{width:100%;justify-content:center;margin-top:18px;padding:11px}
+@media (max-width:620px){.setup-2{grid-template-columns:1fr}.setup-box{padding:26px 20px}}
+
+/* 파일 드롭존 (6.1) */
+.dropzone{border:1.5px dashed #c3c7cd;border-radius:var(--radius-s);padding:30px 20px;text-align:center;color:var(--faint);font-size:calc(13px*var(--fs,1));cursor:var(--cur-pointer,pointer);transition:.15s;background:#fff}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent-soft);background:#fdf7f7;color:var(--sub)}
+.file-row{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:calc(12.5px*var(--fs,1));color:var(--ink);border-bottom:1px solid var(--line)}
+.file-row .size{color:var(--faint);font-size:calc(11px*var(--fs,1));margin-left:auto}
+/* 썸네일 크롭 편집기 (6.1) */
+.crop-frame{aspect-ratio:4/3;overflow:hidden;border-radius:10px;position:relative;cursor:var(--cur-grab,grab);background:var(--crop-bg,#2c313a);user-select:none} /* 투명 이미지용 판 — 색은 디자인 탭 (v1.9) */
+.crop-frame:active{cursor:grabbing}
+.crop-img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.crop-frame .grid-ov{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:linear-gradient(to right,transparent calc(33% - .5px),rgba(255,255,255,.35) 33%,transparent calc(33% + .5px),transparent calc(66% - .5px),rgba(255,255,255,.35) 66%,transparent calc(66% + .5px)),
+  linear-gradient(to bottom,transparent calc(33% - .5px),rgba(255,255,255,.35) 33%,transparent calc(33% + .5px),transparent calc(66% - .5px),rgba(255,255,255,.35) 66%,transparent calc(66% + .5px));}
+.crop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+
+/* 리스트 행 호버 규칙 (v1.6 — 라운드 클리핑) */
+.hover-list{border-radius:var(--radius-s);overflow:hidden}
+.hover-list .row{padding:11px 14px;font-size:calc(13px*var(--fs,1));display:flex;align-items:center;gap:12px;cursor:var(--cur-pointer,pointer);transition:.12s}
+.hover-list .row:hover{background:var(--ink);color:#eef0f3}
+
+/* 폼 행 */
+.form-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.form-label{width:130px;font-size:calc(12px*var(--fs,1));letter-spacing:.05em;color:var(--sub);font-weight:700;flex-shrink:0}
+
+/* ---------- 그리드 도우미 ---------- */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+/* 폭이 줄면 열 수만 줄임 — 중간뷰 4개 · 모바일 3개 (v1.9 사용자 확정: 감상타래 리스트·캐릭터) */
+@media(max-width:960px){.g5{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:620px){.g5{grid-template-columns:repeat(3,1fr);gap:10px}}
+.ph.cool{background:linear-gradient(135deg,#4c5a6e 0%,#242b36 70%)}
+.ph.red{background:linear-gradient(135deg,#7c3f46 0%,#33191d 70%)}
+.ph.pale{background:linear-gradient(135deg,#b9b4ac 0%,#6f6a63 70%)}
+.ph span{z-index:2;font-size:calc(12px*var(--fs,1))}
+
+/* ---------- 메인 (4.0 위젯 시스템) ---------- */
+/* 메인 갭 규격 = 10px 고정 (그리드 스냅 10px 단위와 일치 — 4.0)
+   캔버스 콘텐츠 폭도 10px 배수(1120)로 고정 — 열 원점 0/240/550/860 전부 격자 위 */
+.page-main-wrap{padding-left:30px;padding-right:30px}
+.main-grid{display:grid;grid-template-columns:230px 1fr 260px;gap:10px;align-items:start}
+/* 절대배치 캔버스 (v1.9 사용자 확정) — PC에는 문서 흐름 없음: 위젯은 ax/ay 절대 좌표, 겹침 허용.
+   흐름 스택은 모바일 전용 (아래 620px 미디어에서 static 복원) */
+.main-grid.abs{display:block;position:relative}
+.main-grid .g2{gap:10px}
+.main-grid .widget{margin-bottom:0} /* 갭은 래퍼(.wgt)에서만 — 마진 겹침 방지 */
+/* 고정 캔버스 모드: 창을 줄여도 배치 유지 — 좁은 창은 가로 스크롤(왼쪽 기준), 모바일 전환 시 해제 (v1.9) */
+body.main-fixed .page-main-wrap{min-width:1180px;margin-left:max(0px, calc(50% - 590px));margin-right:0}
+body.main-fixed #appMain,body.edit-on #appMain{overflow-x:auto}
+/* 편집모드: 반응형 모드·좁은 창에서도 캔버스를 콘텐츠 1120px로 고정 —
+   가운데 1fr 열이 항상 610px(10px 배수)이 되어 10px 격자가 정확히 맞음 */
+body.edit-on .page-main-wrap{width:1180px;min-width:1180px;margin-left:max(0px, calc(50% - 590px));margin-right:0}
+body.edit-on .main-grid{grid-template-columns:230px 1fr 260px}
+.menu-list{padding:14px;display:none} /* PC에서는 상단 메뉴로 충분 — 모바일 전용 (v1.8) */
+.wgt-hide-pc{display:none}
+@media (max-width:620px){.wgt-hide-pc{display:block}}
+/* 모바일 제외 위젯 (v1.9 — 환경설정 토글은 모바일 표시만 제어, PC에는 그대로) */
+@media (max-width:620px){.wgt.wgt-hide-m{display:none !important}}
+.menu-list a{display:block;padding:10px 12px;font-size:calc(13px*var(--fs,1));color:var(--ink);border-radius:8px;cursor:var(--cur-pointer,pointer);transition:.15s}
+.menu-list a:hover{background:#eef0f2}
+.menu-list a small{color:var(--faint);float:right;font-size:calc(10px*var(--fs,1));margin-top:2px}
+.menu-list .mgrp > a::after{content:"▾";float:right;font-size:calc(9px*var(--fs,1));color:var(--faint);margin-top:3px;transition:.2s}
+.menu-list .mgrp.open > a::after{transform:rotate(180deg)}
+.menu-list .msub{display:none;padding-left:12px}
+.menu-list .mgrp.open .msub{display:block}
+.menu-list .msub a{font-size:calc(12px*var(--fs,1));color:var(--sub);padding:7px 12px}
+.banner{position:relative;height:210px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh-md)}
+.banner .cap{position:absolute;left:22px;bottom:18px;color:#fff;z-index:3}
+.banner .cap b{--fs:var(--fs-title,1);font-family:var(--serif);font-size:calc(22px*var(--fs,1));font-weight:var(--fw-title,700);letter-spacing:.2em;display:block}
+.banner .cap span{--fs:var(--fs-subtitle,1);font-family:var(--font-subtitle,var(--sans));font-weight:var(--fw-subtitle,400);font-size:calc(11px*var(--fs,1));color:#cfd3da}
+.banner .dots{position:absolute;right:16px;bottom:16px;display:flex;gap:5px;z-index:3}
+.banner .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:.2s;cursor:var(--cur-pointer,pointer)}
+.banner .dots i.on{background:#fff;width:16px;border-radius:4px}
+.banner .slide{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.banner .slide.on{opacity:1}
+.login-box{padding:18px}
+.login-box h3{font-size:calc(13px*var(--fs,1));letter-spacing:.08em;margin-bottom:12px;color:var(--sub)}
+/* 위젯 스타일 (v2.0 사용자 요청) — 배경·타이틀색·본문색·테두리를 디자인 탭에서 따로 정한다.
+   안 정하면 --wg-* 가 카드 색을 그대로 가리키므로 지금까지와 똑같이 보인다.
+   테두리는 --wg-bd-w 가 0px이라 켜기 전에는 그려지지 않는다(그림자만). */
+.widget{padding:16px;margin-bottom:14px;container-type:inline-size;overflow:hidden;
+  background:var(--wg-bg);color:var(--wg-fg);border:var(--wg-bd-w) solid var(--wg-bd)}
+.widget h4{font-size:calc(11.5px*var(--fs,1));letter-spacing:.12em;color:var(--wg-title);margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
+.widget h4 .more{font-size:calc(10px*var(--fs,1));color:var(--wg-title);cursor:var(--cur-pointer,pointer);flex-shrink:0;white-space:nowrap}
+.main-grid .g2{align-items:start}
+.dday-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:calc(12.5px*var(--fs,1))}
+.dday-row:last-child{border:none}
+/* 커미션 신청자 위젯 (v2.0 사용자 요청) — D-day 줄과 같은 결, 오른쪽에 상태 뱃지 */
+.apply-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:calc(12.5px*var(--fs,1));line-height:calc(18px*var(--fs,1))}
+.apply-row:last-of-type{border-bottom:none}
+.apply-row b{font-family:var(--serif);font-size:calc(13.5px*var(--fs,1));letter-spacing:.05em;flex-shrink:0;min-width:44px}
+.apply-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apply-row i{font-style:normal;flex-shrink:0;font-size:calc(9.5px*var(--fs,1))}
+.dday-row b{font-family:var(--serif);font-size:calc(15px*var(--fs,1));letter-spacing:.05em}
+.dday-row .d-red{color:var(--accent)}
+.todo-row{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:calc(12.5px*var(--fs,1))}
+.todo-row.done span{text-decoration:line-through;color:var(--faint)}
+/* LINKS — 고전 개인홈 배너(88:31), 원본을 자르거나 필요 이상으로 확대하지 않음 */
+.links-list{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-width:0}
+.links-banner{width:88px;max-width:100%;aspect-ratio:88/31;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid var(--line);border-radius:3px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--sub);
+  font-size:calc(9px*var(--fs,1));font-weight:700;letter-spacing:.04em;text-align:center;line-height:1.15;text-decoration:none}
+.links-banner img{display:block;width:100%;height:100%;object-fit:contain}
+.links-banner span{max-width:100%;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links-banner:hover{border-color:var(--sub)}
+.links-banner.is-editing{pointer-events:none}
+.links-empty{margin:0}
+.links-editor{display:grid;gap:10px}
+.links-edit-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);width:100%}
+.links-edit-image{width:88px;flex:0 0 88px;padding:0;border:0;background:none}
+.links-edit-preview{width:88px;aspect-ratio:88/31;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1.5px dashed var(--line);border-radius:3px;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--sub)}
+.links-edit-preview img{display:block;width:100%;height:100%;object-fit:contain}
+.links-edit-preview span{max-width:100%;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:700}
+.links-edit-fields{display:grid;grid-template-columns:1fr 1.45fr auto;gap:6px;align-items:center;flex:1;min-width:0}
+.links-edit-remove-image,.links-edit-delete{height:24px;padding:0 10px;font-size:10px;white-space:nowrap;display:inline-flex;align-items:center}
+.links-edit-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.links-edit-actions>div{display:flex;gap:8px;margin-left:auto}
+@media (max-width:620px){
+  .links-edit-row{align-items:flex-start;flex-wrap:wrap}
+  .links-edit-fields{grid-template-columns:1fr;flex-basis:calc(100% - 112px)}
+  .links-edit-delete{margin-left:auto}
+}
+.diary-mini{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:var(--cur-pointer,pointer)}
+.diary-mini:last-child{border:none}
+/* line-height를 1로 눌러야 글자 상자가 아니라 글자 자체가 가운데로 온다 (v2.0 사용자 발견) */
+.diary-mini .mood{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:calc(14px*var(--fs,1));flex-shrink:0}
+.diary-mini .t{font-size:calc(12px*var(--fs,1));min-width:0;overflow:hidden}
+.diary-mini .t .tt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diary-mini .t small{display:block;color:var(--faint);font-size:calc(10px*var(--fs,1));margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mood-1{background:#f2ede4}.mood-2{background:#e8ecf2}.mood-3{background:#f2e6e7}.mood-4{background:#e9e9ec}
+/* 위젯 축소 대응 (v1.9): 크게 줄면 무드 아이콘만 */
+@container (max-width:150px){
+  .diary-mini .t{display:none}
+  .diary-mini{justify-content:center}
+  .widget .hint{display:none}
+}
+/* LATEST 축소 규칙 (v1.9): 레이아웃 전환으로 아래를 채움 */
+.latest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@container (max-width:240px){
+  .latest-grid{grid-template-columns:1fr 1fr}
+  .latest-grid>*:first-child{grid-column:1/-1;aspect-ratio:16/10 !important}
+}
+@container (max-width:150px){
+  .latest-grid{grid-template-columns:1fr}
+  .latest-grid>*:first-child{grid-column:auto;aspect-ratio:1 !important}
+}
+/* 편집모드 (4.0): 점선 아웃라인 + 드래그 + 우하단 리사이즈 핸들 */
+.wgt{position:relative}
+/* 위젯 간 간격은 래퍼(.wgt) 단위로 통일 — login-box처럼 .widget 마진이 없는 위젯도 갭 유지 */
+.main-grid .wgt{margin-bottom:10px}
+.main-grid .wgt:last-child{margin-bottom:0}
+/* 크기 지정(동결/리사이즈)된 프레임: 내부 블록이 프레임을 꽉 채움 — 핸들을 늘리면 위젯도 같이 늘어남 */
+.wgt.sized > *:first-child{width:100%;height:100%}
+.wgt.sized > .widget{margin-bottom:0}
+/* 편집모드 드래그 커서 (v1.9 사용자 발견) — 이동 커서를 따로 등록하지 않았으면 시스템 손 모양(grab)이
+   튀어나와 "커서가 깨져 보이고 등록한 핸드가 무시되는" 문제가 있었다.
+   등록한 이동 > 등록한 포인터(핸드) > 등록한 기본 > 시스템 grab 순으로 내려간다. */
+body{--cur-drag:var(--cur-grab,var(--cur-pointer,var(--cur-default,grab)))}
+body.edit-on .page-main-wrap .wgt{outline:1.5px dashed rgba(201,106,115,.6);outline-offset:3px;cursor:var(--cur-drag,grab);user-select:none}
+/* 드래그 중 커서가 위젯 내부 요소(버튼·링크)를 지나며 모양이 튀지 않게 — 영역 전체 통일
+   핸들(.rs·.rr)은 제외 — 자기 커서를 쓴다 */
+body.edit-on .page-main-wrap, body.edit-on .page-main-wrap *:not(.rs):not(.rr){cursor:var(--cur-drag,grab)}
+/* 누르는 순간 시스템 grabbing으로 바뀌어 커스텀 커서가 깨져 보이던 문제 — 등록한 커서를 그대로 유지 (v1.9 사용자 발견) */
+body.edit-on .page-main-wrap .wgt:active,
+body.edit-on .page-main-wrap *:not(.rs):not(.rr):active{cursor:var(--cur-active,var(--cur-drag,grabbing))}
+/* 핸들 커서 — 등록한 크기조절 커서 > 등록한 이동(드래그) 커서 > 시스템 커서 (v1.9 사용자 확정)
+   전체 grab 규칙(!important)에 덮이지 않게 여기서도 !important */
+.wgt .rs{display:none;position:absolute;right:5px;bottom:5px;width:15px;height:15px;border-radius:4px;background:var(--accent);cursor:var(--cur-rs-nwse,var(--cur-drag,nwse-resize)) !important;z-index:6;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.wgt .rs::after{content:"";position:absolute;right:3px;bottom:3px;width:6px;height:6px;border-right:2px solid #fff;border-bottom:2px solid #fff}
+body.edit-on .page-main-wrap .wgt .rs{display:block}
+/* 드래그 중 전역 커서 고정 (v1.9 사용자 피드백) — 빠른 드래그로 커서가 다른 요소·페이지 밖을 지나도
+   기본 커서로 튀지 않음 (WidgetFrame·메모장이 body에 클래스 토글) */
+body.drag-move, body.drag-move *{cursor:var(--cur-drag,grabbing) !important}
+body.drag-rs, body.drag-rs *{cursor:var(--cur-rs-nwse,var(--cur-drag,nwse-resize)) !important}
+/* 기울기 핸들 (v1.9 — 이미지·자유 텍스트): 왼쪽 위, 드래그로 회전 · 더블클릭 초기화 */
+.wgt .rr{display:none;position:absolute;left:5px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--accent);cursor:var(--cur-drag,grab) !important;z-index:6;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.wgt .rr::after{content:"";position:absolute;inset:3.5px;border:2px solid #fff;border-radius:50%;border-left-color:transparent}
+body.edit-on .page-main-wrap .wgt .rr{display:block}
+/* (v1.9) 위젯 삭제는 편집모드 우클릭 메뉴로 이동 — 상시 ✕ 버튼 제거 */
+.add-wgt{display:none;width:100%;padding:20px;border:2px dashed rgba(255,255,255,.3);border-radius:var(--radius);color:#aab0ba;font-size:calc(12.5px*var(--fs,1));transition:.15s;margin-top:14px}
+.add-wgt:hover{border-color:rgba(255,255,255,.55);color:#fff}
+body.edit-on .add-wgt{display:block}
+/* 그리드 라인 (10px) */
+.main-grid.gridlines{
+  background-image:
+    repeating-linear-gradient(to right,rgba(255,255,255,.05) 0 1px,transparent 1px 10px),
+    repeating-linear-gradient(to bottom,rgba(255,255,255,.05) 0 1px,transparent 1px 10px);
+  border-radius:8px;
+}
+/* 그리드 표시 중엔 점선 테두리를 위젯 모서리에 밀착 — 3px 띄우면 격자에 맞아도 어긋나 보임 */
+body.edit-on .main-grid.gridlines .wgt{outline-offset:0}
+/* 우클릭 컨텍스트 메뉴 (자체 스타일) */
+.ctx-menu{position:fixed;z-index:95;min-width:110px;display:none;
+  background:rgba(28,31,37,.97);border:1px solid var(--line-dark);border-radius:10px;padding:5px;
+  box-shadow:var(--sh-dd)}
+.ctx-menu.on{display:block;animation:fade .12s}
+.ctx-menu button{display:block;width:100%;text-align:left;padding:8px 12px;font-size:calc(12px*var(--fs,1));color:#c6cad1;border-radius:7px;transition:.12s}
+.ctx-menu button:hover{background:rgba(255,255,255,.1);color:#fff}
+.ctx-menu .sep{height:1px;background:rgba(255,255,255,.12);margin:4px 6px}
+/* 우클릭 메뉴 제목 — 어떤 위젯인지 표시 (중복 추가 위젯은 번호 포함, v1.9) */
+.ctx-menu .ctx-ttl{padding:7px 12px 4px;font-size:calc(10.5px*var(--fs,1));font-weight:700;letter-spacing:.06em;color:#8b919b;cursor:default;white-space:nowrap}
+.ctx-menu button.danger:hover{background:rgba(214,69,80,.22);color:#ff9aa2}
+/* 순서 번호 입력 (v2.0 사용자 요청) — 페이지로 나뉘면 드래그로 못 옮기니 번호로 옮긴다 */
+.ctx-menu .ord-input{width:100%;box-sizing:border-box;padding:7px 10px;border-radius:7px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;
+  font-family:inherit;font-size:calc(13px*var(--fs,1));font-weight:700;text-align:center}
+.ctx-menu .ord-input:focus{outline:none;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+.ctx-menu .ord-hint{margin:6px 2px 4px;font-size:calc(10px*var(--fs,1));color:#8b919b;line-height:1.45;text-align:center}
+
+/* 공통 드래그 리스트 (v1.9 — 들어 올림 + 빈 자리 + FLIP) */
+.dl-row{transition:transform .18s ease}
+.dl-row.lift{transform:scale(1.02) rotate(.4deg);box-shadow:0 14px 34px rgba(0,0,0,.25);cursor:grabbing;position:relative;z-index:10;background:#fff}
+.dl-placeholder{border:1.5px dashed #c3c7cd;border-radius:var(--radius-s);background:rgba(0,0,0,.02)}
+.drag-h{cursor:var(--cur-drag,grab);color:var(--faint);user-select:none;font-size:calc(13px*var(--fs,1))}
+.drag-h:active{cursor:grabbing}
+.mw-no{width:18px;height:18px;border-radius:50%;background:#eef0f2;color:var(--sub);font-size:calc(10px*var(--fs,1));display:grid;place-items:center;flex-shrink:0}
+
+/* ---------- 캐릭터 (4.4) ---------- */
+.char-card{background:var(--panel);border-radius:var(--radius);overflow:hidden;cursor:var(--cur-pointer,pointer);transition:.22s;box-shadow:var(--sh-sm)}
+.char-card:hover{transform:translateY(-5px)}
+.char-card .thumb{aspect-ratio:3/4;position:relative;overflow:hidden}
+.char-card .thumb img{width:100%;height:100%;object-fit:cover}
+.char-card .nm{padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.char-card .nm b{font-size:calc(14px*var(--fs,1));letter-spacing:.04em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* 긴 이름 말줄임 (v1.9) */
+.char-card .nm i{width:11px;height:11px;border-radius:50%;font-style:normal;flex-shrink:0}
+/* 캐릭터 편집 — 목록용 두상을 전신/아트 목록과 분리 */
+.char-head-editor{display:flex;gap:14px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:var(--radius-s);background:color-mix(in srgb,var(--panel) 58%,transparent)}
+.char-head-preview{width:108px;aspect-ratio:3/4;border-radius:9px;overflow:hidden;position:relative;flex-shrink:0}
+.char-head-preview>span{font-size:calc(9px*var(--fs,1));letter-spacing:.12em;color:var(--faint)}
+.char-head-actions{display:flex;gap:7px;align-items:center;align-content:flex-start;flex-wrap:wrap;min-width:0;padding-top:3px}
+.char-head-actions .hint{flex-basis:100%}
+/* 프로필 상세 — 기능 구조는 유지하고, 세 영역을 하나의 화보처럼 연결한다. */
+.profile-wrap{display:grid;grid-template-columns:64px minmax(300px,700px) minmax(380px,550px);justify-content:center;gap:clamp(12px,1.5vw,22px);align-items:start;min-height:560px}
+.side-icons{display:flex;flex-direction:column;gap:9px;padding:12px 0;position:sticky;top:10px}
+.side-icon-group{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0}
+.side-icon-label{font-family:var(--serif);font-size:calc(8px*var(--fs,1));font-weight:700;letter-spacing:.16em;color:var(--faint);line-height:1}
+.side-icon-divider{width:36px;height:1px;background:var(--line-dark);margin:3px auto}
+/* 색 4종은 디자인 탭 「캐릭터 탭 리스트」 · 특수문자 아이콘 확대 16→19 (v1.9 사용자 요청) */
+.side-icons button{width:46px;height:46px;border-radius:12px;background:var(--tab-bg,rgba(255,255,255,.08));color:var(--tab-fg,#aab0ba);font-size:calc(19px*var(--fs,1));display:grid;place-items:center;padding-bottom:4px;border:1px solid var(--line-dark);transition:.18s} /* 딩벳 글리프 아래 쏠림 보정 (v1.9 실측 — 사용자 미세조정 +1) */
+.side-icons button:hover{color:var(--tab-on-fg,#fff);background:var(--tab-on-bg,rgba(255,255,255,.16));opacity:.85}
+.side-icons button.on{background:var(--tab-on-bg,var(--panel-solid));color:var(--tab-on-fg,var(--ink));border-color:color-mix(in srgb,var(--accent) 62%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);opacity:1}
+.side-icons .side-tab-private{position:relative}.side-icons .side-tab-private>span{position:absolute;right:4px;top:3px;font-size:9px;line-height:1}
+.side-icons .side-au-button{position:relative;overflow:hidden;padding:0}
+.side-au-face{position:absolute;inset:4px;border-radius:9px;overflow:hidden;display:grid;place-items:center;font-family:var(--serif);font-size:calc(13px*var(--fs,1));line-height:1}
+.side-au-face b{position:relative;z-index:1}
+.side-icons .side-au-add{border-style:dashed;font-size:calc(15px*var(--fs,1));padding:0}
+.profile-au-empty{grid-column:2/-1;text-align:center;padding:56px}
+.profile-center{border-radius:var(--radius);overflow:hidden;position:sticky;isolation:isolate;top:10px;height:calc(100vh - 150px);min-height:520px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 42%,transparent),transparent 62%)}
+.profile-center::after{content:"";position:absolute;z-index:-1;width:min(72%,420px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 14%,transparent);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-46%);pointer-events:none}
+.profile-art-watermark{position:absolute;z-index:-1;left:50%;top:50%;max-width:92%;transform:translate(-50%,-50%) rotate(-90deg);font-family:var(--serif);font-size:clamp(54px,8vw,118px);font-weight:600;letter-spacing:.14em;line-height:.9;color:color-mix(in srgb,var(--ink) 5%,transparent);white-space:nowrap;pointer-events:none;user-select:none}
+.profile-art-contain{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.profile-art-contain img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center}
+/* 스티키 안정성 (v1.9): 끝까지 스크롤했을 때 아트 하단 == 정보 패널 하단이 되도록
+   하단 여백을 계산값으로 고정 — viewH(100vh-58) - top(10) - artH(100vh-150) = 82px */
+.page-char-detail{max-width:1450px;padding-bottom:82px}
+.profile-info{padding:clamp(24px,3vw,40px);overflow:visible;background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:none}
+.profile-info-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.profile-kicker,.profile-section-label{font-size:calc(9px*var(--fs,1));font-weight:700;letter-spacing:.22em;color:var(--faint);text-transform:uppercase}
+.profile-info-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.profile-info-actions .btn{padding:7px 11px;font-size:calc(9.5px*var(--fs,1))}
+.profile-name{max-width:100%;font-size:clamp(38px,max(46px,var(--character-name-size,38px)),64px);letter-spacing:.1em;line-height:1.08;overflow-wrap:anywhere;text-wrap:balance}
+.profile-info h3{font-family:var(--serif);font-size:calc(19px*var(--fs,1));letter-spacing:.14em;margin-bottom:4px}
+.profile-info .sub{font-size:calc(11px*var(--fs,1));color:var(--faint);letter-spacing:.1em;margin-top:9px;margin-bottom:0;line-height:1.6}
+.profile-palette{display:flex;align-items:center;gap:7px;margin-top:16px}
+.profile-palette .sw-static{width:15px;height:15px}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 26px;margin:26px 0 0;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.spec:empty{display:none}
+.spec-item{min-width:0}
+.spec dt{font-size:calc(9px*var(--fs,1));font-weight:600;color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.spec dd{font-size:calc(14px*var(--fs,1));line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.profile-copy{padding-top:28px}
+.profile-section-label{margin-bottom:14px}
+.profile-tab-copy{padding-top:22px;border-top:1px solid var(--line)}
+.prose{max-width:62ch;font-size:calc(14px*var(--fs,1));line-height:1.9;color:var(--sub)}
+.prose b{display:block;margin-bottom:4px}
+.tabnote{margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:var(--radius-s);font-size:calc(11px*var(--fs,1));color:var(--faint)}
+
+/* ---------- 자관 (4.5) ---------- */
+.rel-card{background:var(--panel);border-radius:var(--radius);overflow:hidden;cursor:var(--cur-pointer,pointer);transition:.22s;box-shadow:var(--sh-sm)}
+.rel-card:hover{transform:translateY(-5px)}
+.rel-card .thumb{aspect-ratio:4/3;position:relative;overflow:hidden}
+.rel-card .thumb img{width:100%;height:100%;object-fit:cover}
+.rel-card .nm{padding:13px 16px;position:relative}
+/* 긴 이름·캐치프레이즈는 말줄임 (v1.9) — 멤버 점(.who) 자리를 위해 오른쪽 여백 확보 */
+.rel-card .nm b{font-family:var(--serif);font-size:calc(16px*var(--fs,1));letter-spacing:.18em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel-card .nm span{font-size:calc(11px*var(--fs,1));color:var(--faint);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+/* 멤버 테마색 점 — 별도 줄 없이 텍스트와 겹쳐 카드 오른쪽 아래에 고정 */
+.rel-card .nm .who{position:absolute;right:14px;bottom:12px;display:flex;gap:4px}
+.rel-card .nm .who i{width:14px;height:14px;border-radius:50%;font-style:normal;box-shadow:0 0 0 2px var(--panel-solid)} /* 카드 구석 표시라 작게 (v2.0 사용자 요청) */
+/* 자관 상세 — 헤더 이미지: 풀폭 블러 + 아래로 페이드아웃 (v1.5) */
+.page-rel-detail{position:relative;max-width:1600px;overflow-x:hidden}
+/* 배경 위 레이어링 — absolute로 배치되는 요소(AU·관리자 액션·모달)는 제외 */
+.page-rel-detail > *:not(.rel-backdrop):not(.modal-ov):not(.au-list):not(.rel-admin-actions){position:relative;z-index:1}
+.rel-backdrop{position:absolute;top:0;left:50%;transform:translateX(-50%);width:100vw;height:600px;z-index:0!important;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 35%,transparent 96%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 35%,transparent 96%);}
+/* 헤더 이미지가 있을 때만 이 블록 자체가 렌더된다 (v2.0) — 예전엔 없을 때도 데모
+   그라데이션을 깔았는데, 없으면 아예 안 그리는 쪽으로 바뀌어 배경색 자체가 필요 없어졌다 */
+.rel-backdrop .img{position:absolute;inset:-40px;filter:blur(16px) brightness(.8) saturate(.9)}
+.rel-backdrop .img img{width:100%;height:100%;object-fit:cover}
+.rel-hero{position:relative;text-align:center;padding:34px 0 10px;color:#fff}
+.rel-hero .quote{position:absolute;top:auto;bottom:-10px;font-family:var(--serif);font-size:calc(15px*var(--fs,1));letter-spacing:.08em;color:#d7dae0}
+.rel-hero .quote.l{left:2%}.rel-hero .quote.r{right:2%}
+.rel-hero .quote::before{content:"\201C";color:var(--q-mark,var(--accent-soft));font-size:calc(22px*var(--fs,1));margin-right:5px} /* 따옴표색 — 자관 수정에서 멤버별 지정 (v1.9) */
+.rel-hero .cp-top{margin-bottom:9px} /* CP/NCP 뱃지 — 자관명 위 가운데 (v2.0) */
+/* 자간(letter-spacing)은 마지막 글자 뒤에도 붙어서, 가운데정렬하면 그 절반만큼 왼쪽으로 밀린다.
+   같은 값만큼 들여써서 되돌린다 (v2.0 사용자 발견 — 「묘하게 가운데가 아닌」 원인 · 실측으로 값 확정) */
+.rel-hero h1{font-family:var(--serif);font-size:calc(64px*var(--fs,1));font-weight:600;letter-spacing:.3em;text-indent:.3em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.rel-hero .catch{font-size:calc(11px*var(--fs,1));letter-spacing:.7em;text-indent:.7em;color:#b9bec7;margin-top:2px}
+.rel-body{display:grid;grid-template-columns:320px 1fr 320px;gap:16px;margin-top:26px;align-items:start}
+/* 2인 자관 상세 — 바깥 정보 패널 + 중앙 일러 위에 투명 전신을 겹친 관계 화보 */
+.rel-editorial{display:grid;grid-template-columns:minmax(220px,300px) minmax(500px,1fr) minmax(220px,300px);grid-template-areas:"infoL center infoR";gap:clamp(14px,2vw,30px);align-items:start;margin-top:28px;min-width:0}
+.rel-editorial-info-left{grid-area:infoL}.rel-editorial-info-right{grid-area:infoR}
+.rel-editorial-center{grid-area:center;display:grid;gap:14px;min-width:0}
+.rel-editorial .mini-prof{box-shadow:none;background:color-mix(in srgb,var(--panel) 90%,transparent);min-width:0}
+.rel-editorial .mini-prof .hd{display:grid;justify-items:center;text-align:center;padding:18px 14px 14px}
+.rel-editorial .mini-prof .hd .face{width:74px;height:auto;aspect-ratio:3/4;border-radius:12px}
+.rel-editorial .mini-prof .hd>div{width:100%}
+.rel-editorial .mini-prof .hd b{overflow-wrap:anywhere;line-height:1.25}
+.rel-editorial .mini-prof .hd small{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.rel-editorial .mini-prof .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;padding:15px}
+.rel-editorial .mini-prof .specs div{display:block;min-width:0;overflow-wrap:anywhere;color:var(--ink);font-size:calc(12px*var(--fs,1));line-height:1.5}
+.rel-editorial .mini-prof .specs b{display:block;margin-bottom:3px;font-size:calc(8.5px*var(--fs,1));letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.rel-editorial .palette-row:empty,.rel-editorial .kw-row:empty{display:none}
+.rel-member-copy{padding:4px 15px 18px;border-top:1px solid var(--line)}
+.rel-member-copy section{padding-top:16px}
+.rel-member-copy section>b{display:flex;gap:8px;align-items:center;font-size:calc(10px*var(--fs,1));letter-spacing:.1em;color:var(--ink)}
+.rel-member-copy section>b i{font-style:normal;color:var(--accent);font-family:var(--serif)}
+.rel-member-copy p{margin-top:8px;font-size:calc(11.5px*var(--fs,1));line-height:1.75;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+.rel-editorial-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:4/3;overflow:visible}
+.rel-editorial-full{position:absolute;bottom:0;width:50%;height:100%;display:block;overflow:visible;border:0;background:transparent;padding:0;pointer-events:none;animation-duration:.82s;animation-timing-function:cubic-bezier(.16,1,.3,1);animation-fill-mode:both}
+.rel-editorial-full img{position:absolute;transform:translateX(-50%);width:auto;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;pointer-events:auto;cursor:var(--cur-pointer,pointer);user-select:none;-webkit-user-drag:none}
+.rel-editorial-full-left{left:0}.rel-editorial-full-right{right:0}
+.rel-editorial-full-left{animation-name:rel-full-in-left}.rel-editorial-full-right{animation-name:rel-full-in-right}
+@keyframes rel-full-in-left{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rel-full-in-right{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:translateX(0)}}
+.rel-editorial-art{position:absolute;inset:0 clamp(68px,12%,110px);overflow:hidden;border-radius:calc(var(--radius) + 8px);border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 66%,transparent);box-shadow:0 24px 70px rgba(16,20,28,.12);z-index:1;animation:rel-art-in .55s ease-out both}
+@keyframes rel-art-in{from{opacity:0}to{opacity:1}}
+.rel-editorial-stage-preview{height:auto;min-height:0;max-width:720px;aspect-ratio:4/3;margin:0 auto;border-radius:14px;background:linear-gradient(180deg,#262b33,#181b20);border:1px solid var(--line)}
+.rel-editorial-stage-preview .rel-editorial-art{inset:0 12%;border-radius:12px;box-shadow:none}
+.rel-editorial-stage-preview .rel-editorial-full{animation:none}
+.rel-full-size-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rel-full-size-tools>div{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-s);background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.rel-full-size-tools b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(11px*var(--fs,1));color:var(--sub)}
+.rel-full-size-tools .btn{padding:5px 8px;font-size:calc(10px*var(--fs,1))}
+.rel-mini-widget{padding:15px;border:1px solid var(--line);border-radius:var(--radius);background:color-mix(in srgb,var(--panel) 86%,transparent)}
+.rel-mini-widget-title{margin-bottom:10px;font-family:var(--serif);font-size:calc(9px*var(--fs,1));font-weight:700;letter-spacing:.2em;color:var(--faint)}
+.rel-mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rel-mini-grid button{aspect-ratio:1;border:1px solid var(--line);border-radius:var(--radius-s);overflow:hidden;background:color-mix(in srgb,var(--panel-solid) 76%,transparent);cursor:zoom-in;padding:4px}
+.rel-mini-grid button:hover{border-color:var(--accent)}
+.rel-mini-editor,.rel-member-copy-editor{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--radius-s);background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.rel-mini-editor-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.rel-mini-edit-row{display:flex;align-items:center;gap:9px;width:100%}
+.rel-mini-edit-thumb{width:68px;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);padding:3px;cursor:zoom-in}
+.rel-mini-replace{cursor:var(--cur-pointer,pointer)}
+.rel-member-copy-card{display:grid;gap:7px;padding:12px;border-top:1px solid var(--line)}
+.rel-member-copy-card:first-of-type{margin-top:3px}
+/* 간단 프로필 카드 */
+.mini-prof{padding:0;overflow:hidden}
+.mini-prof .hd{display:flex;gap:12px;padding:15px 15px 11px;align-items:center;border-bottom:1px solid var(--line)}
+.mini-prof .hd .face{width:52px;height:52px;border-radius:10px;flex-shrink:0;overflow:hidden}
+/* 이름·소개 칸은 줄어들 수 있어야 한다 — 안 그러면 긴 이름이 카드를 밀어 넓혀
+   「한 줄에 맞춰 줄이기」가 넘침을 감지하지 못한다 */
+.mini-prof .hd > div{min-width:0}
+.mini-prof .hd b{font-family:var(--serif);font-size:calc(17px*var(--fs,1));letter-spacing:.16em;display:block}
+.mini-prof .hd small{display:block;margin-top:5px;font-size:calc(9.5px*var(--fs,1));color:var(--faint);letter-spacing:.1em}
+.mini-prof .specs{padding:11px 16px;font-size:calc(11.5px*var(--fs,1));color:var(--sub)}
+.mini-prof .specs div{display:flex;gap:8px;padding:2.5px 0}
+.mini-prof .specs b{color:var(--faint);font-weight:600;min-width:34px}
+.mini-prof .foot{padding:9px 15px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-size:calc(9.5px*var(--fs,1));color:var(--faint)}
+.palette-row{display:flex;gap:6px;padding:0 15px 11px}
+.palette-row .gem{display:inline-block;width:14px;height:14px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);cursor:help;position:relative}
+.kw-row{display:flex;gap:5px;flex-wrap:wrap;padding:0 15px 13px}
+.rel-desc{font-size:calc(11.5px*var(--fs,1));line-height:1.8;color:#454a52;padding:13px 16px;border-top:1px solid var(--line);white-space:pre-line}
+.card-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:11px 15px;border-top:1px dashed var(--line)}
+.card-thumbs .t{aspect-ratio:1;border-radius:7px;overflow:hidden;cursor:var(--cur-pointer,pointer);transition:.15s}
+.card-thumbs .t:hover{opacity:.8}
+/* 중앙 일러 — 전신 2장 겹침 / 일러 1장 (2인 한정, v1.8) */
+.rel-center{aspect-ratio:3/4.1;border-radius:var(--radius);overflow:hidden;position:relative}
+.rel-center .fb{position:absolute;top:5%;bottom:-2%;width:62%;border-radius:12px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.4))}
+.rel-center .fb-l{left:-4%;z-index:2}
+.rel-center .fb-r{right:-4%;top:12%;z-index:3}
+.rel-center.one-mode .fb{display:none}
+.rel-center .single{position:absolute;inset:0;display:none}
+.rel-center.one-mode .single{display:grid}
+.illu-toggle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;opacity:0;pointer-events:none;transition:opacity .2s}
+.rel-center:hover .illu-toggle{opacity:1;pointer-events:auto}
+/* 호버 시에만 보이는 스위치 — 이미지 위에서도 또렷하게 + 테마·포인트색 연동 (v1.9 사용자 피드백)
+   자관별 색은 EDIT의 「전신/일러 스위치 색」 — --illu-bg/--illu-on 인라인 주입 */
+.illu-toggle.seg{background:var(--illu-bg,color-mix(in srgb,var(--btn-dark,#1d2025) 82%,transparent));border-color:color-mix(in srgb,var(--accent-soft,#c96a73) 45%,transparent);backdrop-filter:blur(6px)}
+.illu-toggle.seg button{padding:5px 11px;font-size:calc(10px*var(--fs,1));color:var(--btn-dark-fg,#dfe2e7);opacity:.75}
+.illu-toggle.seg button.on{background:var(--illu-on,var(--accent));color:#fff;opacity:1}
+/* AU 리스트 (우상단, v1.8) — 자식 일괄 relative 규칙보다 뒤에서 absolute로 재고정 */
+.au-list{display:flex;gap:8px;align-items:flex-start}
+.page-rel-detail > .au-list{position:absolute;top:20px;right:28px;left:auto;z-index:6}
+/* 관리자 액션 (좌상단) — 자관 수정 등 */
+.page-rel-detail > .rel-admin-actions{position:absolute;top:20px;left:28px;z-index:6;display:flex;gap:8px}
+.au-item.add{border-style:dashed;display:grid;place-items:center;color:rgba(255,255,255,.75);font-size:calc(16px*var(--fs,1));background:rgba(255,255,255,.06)}
+.au-item{width:48px;aspect-ratio:1;border-radius:11px;cursor:var(--cur-pointer,pointer);overflow:hidden;position:relative;border:2px solid rgba(255,255,255,.25);transition:.15s}
+.au-item:hover{border-color:rgba(255,255,255,.6)}
+.au-item.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.au-item small{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:calc(8px*var(--fs,1));letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);z-index:2}
+.sticker{position:absolute;z-index:8;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));pointer-events:none}
+/* 다인 자관 멤버 리스트 (4.5) */
+/* 다인 자관 — 프로토타입 multi-body: 좌 멤버 리스트(430px) + 우 그룹 일러 */
+.multi-body{display:grid;grid-template-columns:430px 1fr;gap:16px;margin-top:26px;align-items:start}
+@media (max-width:960px){.multi-body{grid-template-columns:1fr}}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:var(--cur-pointer,pointer);transition:.13s;--cc:93,99,109}
+.mrow:last-child{border:none}
+.mrow:hover{background:rgba(127,127,127,.07)}
+.mrow .face{width:46px;height:46px;border-radius:10px;flex-shrink:0;border-left:3px solid rgb(var(--cc));position:relative;overflow:hidden}
+.mrow .nm{min-width:0}
+.mrow .nm b{font-size:calc(13.5px*var(--fs,1));letter-spacing:.03em}
+.mrow .nm i{font-style:normal;font-family:var(--serif);font-size:calc(10.5px*var(--fs,1));color:var(--faint);letter-spacing:.1em;margin-left:6px}
+.mrow .nm small{display:block;font-size:calc(10.5px*var(--fs,1));color:var(--sub);margin-top:2px}
+.mrow .nm .ext{display:block;font-size:calc(10px*var(--fs,1));color:var(--faint);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .gem-mini{margin-left:auto;display:flex;gap:4px;flex-shrink:0}
+.mrow .gem-mini i{width:12px;height:12px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.mrow .rm{flex-shrink:0;font-size:calc(10.5px*var(--fs,1));color:var(--accent);margin-left:6px}
+.mrow.add{justify-content:center;color:var(--faint);font-size:calc(12px*var(--fs,1))}
+.multi-illust{position:relative;aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh-md);background:#20242a}
+
+.multi-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:var(--cur-pointer,pointer);transition:.13s}
+.multi-row:last-child{border-bottom:none}
+.multi-row:hover{background:#f4f5f7}
+.multi-row .face{width:44px;height:44px;border-radius:10px;flex-shrink:0;overflow:hidden}
+.multi-row b{font-family:var(--serif);font-size:calc(15px*var(--fs,1));letter-spacing:.12em;min-width:90px}
+.multi-row .en{font-size:calc(10px*var(--fs,1));color:var(--faint);letter-spacing:.1em}
+.multi-row .meta{margin-left:auto;font-size:calc(11px*var(--fs,1));color:var(--sub);text-align:right}
+/* 타임라인 (4.5) */
+.timeline{margin-top:30px;padding:26px;max-width:1010px;margin-left:auto;margin-right:auto} /* 본문보다 약 200px 좁게 (v1.8) */
+.tl-item{position:relative;padding:0 0 22px 26px;border-left:1.5px solid var(--line)}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--steel-3)}
+.tl-item .era{font-size:calc(10px*var(--fs,1));letter-spacing:.15em;color:var(--faint);margin-bottom:4px}
+.tl-item .desc{font-size:calc(12.5px*var(--fs,1));line-height:1.75;color:#3a3f47;margin-bottom:9px;white-space:pre-line}
+/* 말풍선: 캐릭터 테마색(--cc, 저알파) — 좌우 여백 19%로 가운데 몰기 (v1.8) */
+.tl-say{max-width:48%;margin-bottom:7px;--cc:93,99,109}
+.tl-say.l{margin-left:19%}
+.tl-say.r{margin-right:19%}
+.timeline.multi .tl-say.l{margin-left:0;max-width:62%} /* 다인: 왼쪽 정렬 */
+.tl-say .who{font-size:calc(10px*var(--fs,1));letter-spacing:.1em;color:rgb(var(--cc));font-weight:700;margin-bottom:3px}
+.tl-say .bub{display:inline-block;padding:8px 13px;border-radius:12px;font-size:calc(12px*var(--fs,1));line-height:1.6;white-space:pre-line;
+  background:rgba(var(--cc),.10);border:1px solid rgba(var(--cc),.22);color:var(--ink)}
+.tl-say.l .bub{border-bottom-left-radius:3px}
+.tl-say.r{margin-left:auto;text-align:right}
+.tl-say.r .bub{border-bottom-right-radius:3px}
+.drag-hint{font-size:calc(10px*var(--fs,1));color:var(--faint);border:1px dashed var(--line);padding:6px 10px;border-radius:8px;display:inline-block;margin-top:12px}
+/* 타임라인/문답 탭 (v1.8) */
+.rel-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+/* 직계 버튼(탭)만 — 우측 액션 버튼(.btn)이 margin-bottom:-1px로 하단 보더를 덮던 문제 수정 (v1.9) */
+.rel-tabs > button{font-family:var(--serif);letter-spacing:.2em;font-size:calc(15px*var(--fs,1));color:var(--faint);padding:6px 14px 12px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s}
+.rel-tabs > button:hover{color:var(--ink)}
+.rel-tabs > button.on{color:var(--ink);border-bottom-color:var(--ink)}
+/* 모바일 — 글자 대신 픽토그램만 (v2.0 사용자 요청). 좁은 폭에서 버튼 글씨가 줄줄이 늘어져
+   탭 줄이 두 줄로 넘어가던 것. 탭은 T·Q로 줄이고 갭만 넉넉히 줘 구분되게 한다.
+   버튼들은 인라인 style로 padding을 갖고 있어 여기서는 !important로 눌러야 한다 */
+.lb-m{display:none}
+@media (max-width:620px){
+  .lb-pc{display:none}
+  .lb-m{display:inline}
+  .rel-tabs{gap:16px}
+  .rel-tabs > button{padding:6px 2px 10px;letter-spacing:0}
+  .rel-tabs .btn{padding:0 11px !important;min-width:40px;font-size:calc(14px*var(--fs,1)) !important}
+}
+/* 페어 문답 (QUESTIONS, v1.8) — PC 기준 세로 700px */
+.qa-wrap{display:grid;grid-template-columns:1fr 290px;gap:18px;height:700px}
+/* 답변만 스크롤하고 입력란은 아래에 고정 (v2.0 사용자 발견) — 예전엔 입력란까지 한 상자에 들어
+   있어 답변이 길어지면 입력란이 밀려 UI가 어긋났다 */
+.qa-today{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.qa-answers{flex:1;min-height:0;overflow:auto;padding-right:6px;scrollbar-color:var(--sb-thumb,#c9ccd2) transparent;scrollbar-width:thin;display:flex;flex-direction:column}
+.qa-no{font-size:calc(10px*var(--fs,1));letter-spacing:.3em;color:var(--faint)}
+.qa-q{font-family:'Noto Serif KR',serif;font-size:calc(20px*var(--fs,1));font-weight:700;line-height:1.5;margin:6px 0 4px}
+/* 질문에 대한 오너 설명 — 질문 바로 아래, 답변보다 한 톤 낮게 (v2.0) */
+.qa-note{
+  font-size:calc(12px*var(--fs,1));line-height:1.75;color:var(--sub);
+  border-left:2px solid var(--line-dark);padding:2px 0 2px 10px;margin:0 0 6px;white-space:pre-wrap;
+}
+.qa-date{font-size:calc(10.5px*var(--fs,1));color:var(--faint);margin-bottom:18px}
+.qa-ans{margin-bottom:14px;--cc:93,99,109;max-width:88%}
+/* 이름 한 단계 크게 (v2.0 사용자 요청) — 답변자 구분이 잘 보이도록 */
+.qa-ans .who{font-size:calc(11.5px*var(--fs,1));letter-spacing:.1em;color:rgb(var(--cc));font-weight:700;margin-bottom:3px}
+.qa-ans .bub{display:inline-block;position:relative;padding:9px 14px;border-radius:12px;border-top-left-radius:3px;font-size:calc(12.5px*var(--fs,1));line-height:1.7;
+  background:rgba(var(--cc),.10);border:1px solid rgba(var(--cc),.22);color:var(--ink);white-space:pre-line}
+.qa-ans.r{margin-left:auto;text-align:right}
+.qa-ans.r .bub{border-radius:12px;border-top-right-radius:3px}
+/* 다인관 답변은 가운데 정렬 + 폭 제한 — 긴 글도 좌우 여백을 갖고 중앙에 (v1.9 사용자 요청) */
+.timeline.multi .qa-ans{margin-left:auto;margin-right:auto;max-width:min(560px,86%);text-align:center}
+.timeline.multi .qa-ans .bub{border-radius:12px;text-align:left}
+/* 오너 부연설명 — 우상단 테마색 점 + 호버 툴팁 (v1.8) */
+.qa-ans .bub[data-note]{cursor:help}
+.qa-ans .bub[data-note]::before{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:rgb(var(--cc));box-shadow:0 0 0 2px var(--panel-solid)}
+.qa-ans .bub[data-note]:hover::after{
+  content:attr(data-note);position:absolute;left:0;bottom:calc(100% + 7px);z-index:20;width:max-content;max-width:240px;
+  background:rgba(28,31,37,.96);color:#dfe2e7;font-size:calc(11px*var(--fs,1));line-height:1.6;padding:8px 12px;border-radius:9px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left;white-space:normal;
+}
+.qa-ans.r .bub[data-note]:hover::after{left:auto;right:0}
+.qa-input{flex-shrink:0;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:11px;align-items:stretch}
+.qa-input .char-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:var(--cur-pointer,pointer);flex-shrink:0}
+.qa-input .char-pick .f{width:56px;height:56px;border-radius:12px;overflow:hidden} /* 입력칸 높이에 맞게 확대 (v1.9 사용자 피드백) */
+.qa-input .char-pick small{font-size:calc(11px*var(--fs,1));font-weight:600;color:var(--ink);white-space:nowrap} /* 이름 확대 (v1.9 사용자 피드백) */
+.qa-list{display:flex;flex-direction:column;border-left:1px solid var(--line);padding-left:18px;overflow:hidden}
+.qa-search{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:7px 11px;margin-bottom:11px}
+.qa-search input{border:none;outline:none;font-size:calc(12px*var(--fs,1));flex:1;background:none;color:var(--ink)}
+.qa-search span{color:var(--faint);font-size:calc(13px*var(--fs,1))}
+.qa-scroll{overflow:auto;flex:1;scrollbar-color:var(--sb-thumb,#c9ccd2) transparent;scrollbar-width:thin}
+/* 숨긴 답변 — 답변 영역 통째로 한 줄만 (v2.0 사용자 확정). 말풍선을 하나씩 가리면
+   몇 명이 무슨 순서로 답했는지가 드러나므로 개수 자체를 보여 주지 않는다 */
+.qa-locked{flex:1;display:grid;place-items:center;color:var(--faint);letter-spacing:.22em;font-size:calc(12.5px*var(--fs,1))}
+.qa-item{padding:10px 11px;border-radius:9px;cursor:var(--cur-pointer,pointer);transition:.13s;margin-bottom:2px}
+.qa-item:hover{background:#f0f1f4}
+/* 고른 질문 — 진한 버튼과 같은 색을 따라간다 (v2.0 사용자 요청).
+   예전엔 --ink(가장 짙은 글씨색)를 그대로 써서 다른 선택 상태보다 유난히 짙었다.
+   진한 버튼색은 디자인 탭에서 정하는 값이라, 홈 색을 바꾸면 여기도 함께 따라온다 */
+.qa-item.on{background:var(--btn-dark,var(--ink));color:var(--btn-dark-fg,#fff)}
+.qa-item b{font-size:calc(12px*var(--fs,1));display:block;line-height:1.5;font-weight:600}
+.qa-item small{font-size:calc(10px*var(--fs,1));color:var(--faint)}
+.qa-item.on small{color:var(--btn-dark-fg,#fff);opacity:.72}
+/* 자관 연동 리스트(역극·TRPG)도 중앙 좁힘 */
+.page-rel-detail .g2{max-width:1010px;margin-left:auto;margin-right:auto}
+
+/* ---------- 스케줄러 (4.12) — 월간 캘린더 + 우측 위젯 ---------- */
+.cal-layout{display:grid;grid-template-columns:1fr 270px;gap:16px;align-items:start}
+@media (max-width:960px){.cal-layout{grid-template-columns:1fr}}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cal-head b{font-family:var(--serif);font-size:calc(20px*var(--fs,1));letter-spacing:.2em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid .dow{text-align:center;font-size:calc(10px*var(--fs,1));letter-spacing:.2em;color:var(--faint);padding:6px 0}
+.cal-cell{aspect-ratio:1/1.02;border-radius:9px;padding:7px 8px;font-size:calc(11px*var(--fs,1));color:var(--sub);background:#fff;border:1px solid var(--line);transition:.13s;cursor:var(--cur-pointer,pointer);overflow:hidden}
+.cal-cell:hover{border-color:var(--steel-3)}
+.cal-cell.dim{opacity:.35}
+/* 스케줄러 우측 열 — 짧은 목록 카드가 세로로 여럿 쌓이는 곳이라
+   메인 위젯 기본값보다 촘촘하게 (v2.0 사용자 피드백: 세로 간격이 너무 넓다) */
+.cal-side{gap:8px}
+.cal-side .panel.widget{padding:13px 14px}
+.cal-side .panel.widget h4{margin-bottom:7px}
+.cal-side .dday-row{padding:4px 0}
+.cal-cell.today{border:1.5px solid var(--ink)}
+/* 지금 고른 날짜 (v2.0) — 오른쪽 카드가 이 날짜의 일정을 보여 준다.
+   표시는 **다른 포커스 표시와 같은 설정**(디자인 > 입력 포커스)을 따른다 (v2.0 사용자 발견).
+   예전에는 링 색이 기본 강조색(빨강)으로 박혀 있어, 강조색을 바꾸면 테두리만 바뀌고
+   번지는 링은 빨간 채로 남아 어긋나 보였다 */
+.cal-cell.picked{border-color:var(--focus-bd,var(--accent));box-shadow:var(--focus-ring,0 0 0 2px rgba(166,58,69,.16))}
+/* 달력 칸에는 위에서 3개까지 — 나머지 개수만 표시 */
+.cal-cell .ev.more{background:transparent;color:var(--faint);font-weight:700;padding-left:0}
+.cal-cell .ev{margin-top:4px;font-size:calc(11.5px*var(--fs,1));padding:3px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600} /* 일정 글씨 확대 9.5→11.5 (v1.9 사용자 피드백) */
+
+/* ---------- 다이어리 (4.14) — 좌 리스트 + 우 미니 캘린더 ---------- */
+.dy-layout{display:grid;grid-template-columns:1fr 250px;gap:14px} /* 풀 콘텐츠 폭 · 두 열 높이 일치(stretch) */
+/* 중간뷰에서는 달력을 내리지 않음 — 옆폭만 축소, 모바일에서만 아래로 (v1.9 사용자 확정) */
+@media (max-width:960px){.dy-layout{grid-template-columns:1fr 210px}}
+@media (max-width:620px){.dy-layout{grid-template-columns:1fr}}
+.dy-cal{padding:16px;align-self:start} /* 달력 크기만큼만 — 일기 패널과 시작 높이만 동일 */
+.dy-cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dy-cal .hd b{font-size:calc(12.5px*var(--fs,1));letter-spacing:.04em}
+.dy-cal .hd button{width:26px;height:26px;border-radius:7px;color:var(--sub);font-size:calc(14px*var(--fs,1));transition:.13s}
+.dy-cal .hd button:hover{background:rgba(127,127,127,.12);color:var(--ink)}
+.dy-cal .wk{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:3px}
+.dy-cal .wk span{text-align:center;font-size:calc(9px*var(--fs,1));color:var(--faint);letter-spacing:.05em;padding:2px 0}
+.dy-cal .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dy-cal .days span{aspect-ratio:1}
+.dy-cal .days button{aspect-ratio:1;border-radius:7px;font-size:calc(10.5px*var(--fs,1));color:var(--faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:.12s;cursor:default}
+.dy-cal .days button.has{color:var(--ink);font-weight:600;cursor:var(--cur-pointer,pointer)}
+.dy-cal .days button.has:hover{background:rgba(127,127,127,.12)}
+.dy-cal .dots{display:flex;gap:2px;height:4px}
+.dy-cal .dots i{width:4px;height:4px;border-radius:50%}
+
+/* ---------- 다이어리 (4.14) — 아코디언 목록 ---------- */
+.dy-row{border-bottom:1px dashed var(--line)}
+.dy-row:last-child{border-bottom:none}
+/* 접힘: 제목 세로 중앙 / 펼침: 위 정렬 (v1.8) — 패딩은 일정하게 유지해 점프 방지 */
+.dy-row .hd{display:flex;align-items:center;gap:12px;padding:13px 2px;cursor:var(--cur-pointer,pointer);user-select:none;transition:.15s}
+/* 펼쳤을 때도 닫혔을 때와 같은 세로 정렬 — 제목이 30px 무드 아이콘 위쪽에 붙어
+   제목과 본문 사이가 벌어져 보이던 원인 (v2.0 사용자 요청) */
+.dy-row.open .hd{align-items:center;padding-bottom:3px}
+/* 부드러운 아코디언 — 내용은 항상 렌더, grid-rows 0fr→1fr 트랜지션 */
+.dy-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;}
+.dy-row.open .dy-fold{grid-template-rows:1fr}
+.dy-fold-in{min-height:0;overflow:hidden}
+.dy-row .tt{font-size:calc(13.5px*var(--fs,1));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dy-row .dt{margin-left:auto;font-size:calc(10.5px*var(--fs,1));color:var(--faint);white-space:nowrap;flex-shrink:0}
+.dy-row .arr{width:7px;height:7px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:.2s;flex-shrink:0;margin-top:-3px}
+.dy-row .arr.up{transform:rotate(-135deg);margin-top:3px}
+/* 제목과 본문 사이 — 첫 문단의 위 여백까지 겹쳐 벌어져 보이던 것을 줄임 (v2.0 사용자 요청) */
+.dy-row .dy-body{padding:0 2px 16px 44px}
+.dy-row .dy-body .post-body>*:first-child{margin-top:0}
+/* 다이어리 이미지 — 큰 원본 대신 썸네일 리스트, 클릭 시 뷰어 (v1.9 사용자 확정) */
+/* 배경·그림자 없이 이미지만 (v1.9 사용자 피드백) */
+.dy-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;background:none}
+.dy-thumb{width:96px;aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;cursor:var(--cur-pointer,pointer);transition:.15s;background:none}
+.dy-thumb:hover{transform:translateY(-2px)}
+@media (max-width:620px){.dy-thumb{width:76px}}
+.dy-row .dy-body .post-body{font-size:calc(14px*var(--fs,1));line-height:1.85}
+
+/* ---------- 커미션 (4.18) ---------- */
+.cm-total-slot{display:inline-flex;align-items:center;padding:7px 15px;border-radius:999px;background:var(--panel);box-shadow:var(--sh-sm);font-size:calc(11.5px*var(--fs,1));font-weight:700;letter-spacing:.14em;color:var(--sub);cursor:default}
+.cm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:960px){.cm-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.cm-grid{grid-template-columns:1fr}}
+.cm-card{padding:0;overflow:visible;cursor:var(--cur-pointer,pointer);transition:.2s} /* 슬롯 툴팁이 카드 밖으로 나올 수 있게 */
+.cm-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.cm-card .th{position:relative;overflow:hidden;border-radius:var(--radius) var(--radius) 0 0}
+.cm-card .cm-badge{position:absolute;top:9px;right:9px;z-index:3}
+.cm-card .bd{padding:14px 16px 16px}
+/* 글씨는 한 단계씩 크게, 금액·슬롯은 오른쪽 정렬 (v2.0 사용자 요청) */
+.cm-card .nm{display:block;font-size:calc(15.5px*var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* 긴 제목 말줄임 (v1.9) */
+.cm-card .sub{display:block;font-size:calc(10.5px*var(--fs,1));letter-spacing:.18em;color:var(--faint);margin-top:2px}
+.cm-card .price{margin-top:8px;font-family:var(--serif);font-size:calc(16.5px*var(--fs,1));letter-spacing:.03em;text-align:right}
+.cm-card .slotline{text-align:right}
+.cm-card .slot{display:inline-block;margin-top:5px;font-size:calc(11.5px*var(--fs,1));font-weight:700;letter-spacing:.08em}
+/* 상세 */
+.cm-hero{text-align:center;margin:0 0 20px}
+.cm-hero h2{font-family:var(--serif);font-size:calc(34px*var(--fs,1));font-weight:600;letter-spacing:.1em;color:var(--page-title)}
+.cm-hero small{display:block;margin-top:4px;font-size:calc(11.5px*var(--fs,1));letter-spacing:.32em;color:var(--page-desc)}
+/* 하드코딩 배경 제거 + 이미지는 잘리지 않게 프레임 안 비율 유지 (갤러리 단일형과 동일 규칙, v1.9) */
+.cm-viewer{position:relative;aspect-ratio:16/10;border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh-md)}
+.cm-viewer .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:36px;height:36px;border-radius:50%;background:rgba(15,17,20,.55);color:#fff;font-size:13px;display:grid;place-items:center}
+.cm-viewer:hover .hv-actions{opacity:1;pointer-events:auto}
+.cm-strip{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cm-strip .t{position:relative;width:76px;aspect-ratio:4/3;border-radius:8px;overflow:hidden;cursor:var(--cur-pointer,pointer);outline:2px solid transparent;outline-offset:2px;transition:.15s}
+.cm-strip .t.on{outline-color:var(--accent)}
+.cm-meta{margin-top:16px;text-align:right}
+.cm-meta .price{font-family:var(--serif);font-size:calc(26px*var(--fs,1));letter-spacing:.04em;color:var(--page-title)}
+.cm-meta .due{margin-top:3px;font-size:calc(11.5px*var(--fs,1));color:var(--page-desc)}
+.cm-meta .slot-row{margin-top:10px;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+/* 슬롯 글리프(14px)와 SLOT n/n 텍스트(11px)는 베이스라인이 달라 어긋남 — flex 세로 중앙 정렬 */
+.cm-meta .slots{display:inline-flex;align-items:center;font-size:calc(14px*var(--fs,1));color:var(--page-title);cursor:default}
+.cm-meta .slots b{font-size:calc(11px*var(--fs,1));letter-spacing:.12em}
+.cm-meta .mail{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--panel);color:var(--accent);box-shadow:var(--sh-sm);transition:.15s}
+.cm-meta .mail:hover{transform:translateY(-2px)}
+/* 신청자 리스트 */
+.ap-layout{display:grid;grid-template-columns:1fr 210px;gap:14px;align-items:start} /* 풀 콘텐츠 폭 · 필터는 자기 높이만 (리스트와 독립) */
+.ap-layout > .tagside{align-self:start}
+@media (max-width:960px){.ap-layout{grid-template-columns:1fr}}
+.ap-row{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px dashed var(--line);transition:.13s}
+.ap-row:last-child{border-bottom:none}
+.ap-row:hover{background:rgba(127,127,127,.05)}
+.ap-row .dl{width:100px;flex-shrink:0} /* 마감일 없는 행도 같은 폭 — 열 정렬 유지 */
+.ap-row .dl small{display:block;font-size:calc(8.5px*var(--fs,1));letter-spacing:.2em;color:var(--faint)}
+.ap-row .dl b{font-size:calc(15px*var(--fs,1));letter-spacing:.04em;white-space:nowrap} /* 연도 포함 · 진한 글씨 (4.18) */
+.ap-row .bwrap{width:78px;display:grid;place-items:center;flex-shrink:0} /* 뱃지 고정폭 — 글자 수 달라도 정렬 유지 */
+.ap-row .who{flex:1;min-width:0}
+/* 폭이 줄면 이름 영역만 계속 줄어듦(말줄임) — 중간뷰에서도 뱃지·종류가 내려가지 않음 (v1.9 사용자 확정) */
+.ap-row .who b{display:block;font-size:calc(13px*var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-row .who small{display:block;font-size:calc(10px*var(--fs,1));color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 휴지통에서 보이는 남은 기간 + 되돌리기/완전삭제 (v2.0) */
+.ap-row .ap-trash{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ap-row .ap-trash small{font-size:calc(10px*var(--fs,1));color:var(--faint);white-space:nowrap}
+.ap-row .ap-trash .btn{height:24px;padding:0 10px;font-size:calc(10.5px*var(--fs,1));display:inline-flex;align-items:center}
+
+/* 모바일에서만 진행상태·커미션종류가 아랫줄로 (v1.9 사용자 확정) */
+@media (max-width:620px){
+  .ap-row{display:grid;grid-template-columns:auto 1fr 28px;gap:3px 12px;align-items:center}
+  .ap-row .dl{grid-row:1;grid-column:1;width:auto}
+  .ap-row .who{grid-row:1;grid-column:2;min-width:0}
+  .ap-row .lock{grid-row:1;grid-column:3}
+  .ap-row .ap-trash{grid-row:3;grid-column:1/4;justify-content:flex-end}
+  .ap-row .bwrap{grid-row:2;grid-column:1;width:auto;justify-content:start;display:flex}
+  .ap-row .kind{grid-row:2;grid-column:2/4;white-space:normal}
+}
+.ap-row .kind{font-size:calc(11.5px*var(--fs,1));color:var(--sub);white-space:nowrap}
+.ap-row .lock{display:grid;place-items:center;width:28px;flex-shrink:0}
+.drag-h.idle{opacity:.25;cursor:default;pointer-events:none} /* 드래그는 편집모드에서만 (4.18) */
+
+/* ---------- 가로 필터 칩 탭 (도토리 등 — 페이지 배경 위) ---------- */
+.tag-row{display:flex;gap:7px;flex-wrap:wrap}
+.tag-row .tag{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+  font-size:calc(12px*var(--fs,1));cursor:var(--cur-pointer,pointer);transition:.15s;user-select:none;
+  background:var(--panel);color:var(--sub);box-shadow:var(--sh-sm);
+}
+.tag-row .tag small{font-size:calc(10px*var(--fs,1));color:var(--faint)}
+.tag-row .tag:hover{color:var(--ink);transform:translateY(-1px)}
+/* 선택 필터 = 진한 버튼 색 연동 (v1.9 사용자 확정) */
+.tag-row .tag.on{background:var(--btn-dark,var(--ink));color:var(--btn-dark-fg,#fff)}
+.tag-row .tag.on small{color:var(--btn-dark-fg,#aab0ba);opacity:.65}
+
+/* ---------- TRPG 도토리 (4.15) — 4열 카드 그리드 ---------- */
+.dt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:960px){.dt-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.dt-grid{grid-template-columns:1fr}}
+.dt-card{padding:0;overflow:hidden;transition:.2s}
+.dt-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.dt-card .th{position:relative;aspect-ratio:16/9;overflow:hidden}
+.dt-card .bd{padding:13px 15px 15px}
+/* 제목이 길면 두 줄로 늘어나지 않고 말줄임 (v1.9 사용자 확정 — 카드 높이 유지) */
+.dt-card .nm{display:block;font-size:calc(13.5px*var(--fs,1));line-height:1.5;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-card .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 링크 있는 시나리오 이름 — 클릭 시 새 탭 (카드 클릭=편집과 분리) */
+.dt-card .nm.has-link{cursor:var(--cur-pointer,pointer);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.dt-card .nm.has-link:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.dt-card .meta{display:block;margin-top:3px;font-size:calc(10.5px*var(--fs,1));line-height:1.5;color:var(--faint)}
+/* 태그 줄은 있든 없든 같은 자리를 차지한다 — 태그 유무로 카드 키가 달라지지 않게 (v2.0 사용자 요청).
+   태그가 많아도 한 줄까지만 (넘치면 잘림) */
+.dt-card .kw-row{margin-top:7px;height:22px;overflow:hidden;flex-wrap:nowrap}
+/* 상태 뱃지 — 공수표·일정 확정만, 이미지 우상단 (4.15) */
+/* 색은 환경설정 > TRPG 탭에서 상태별 지정 (인라인 스타일) */
+/* 한글 잉크 위쏠림 보정 (v1.9 실측) — line-height 11px + 상하 대칭 패딩 (잉크 중심 = 뱃지 중심) */
+.dt-badge{position:absolute;top:8px;right:8px;z-index:3;font-size:calc(10px*var(--fs,1));line-height:calc(11px*var(--fs,1));font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+/* 카드 관리 버튼 — 이미지 호버 시에만 */
+.dt-actions{position:absolute;top:8px;left:8px;z-index:3;display:flex;gap:5px}
+.dt-actions button{font-size:calc(10px*var(--fs,1));padding:4px 9px;border-radius:999px;background:rgba(15,17,20,.55);color:#dfe2e7}
+.dt-actions button.del{background:color-mix(in srgb,var(--accent) 75%,transparent);color:#fff}
+.dt-card:hover .hv-actions{opacity:1;pointer-events:auto}
+/* 카드 안 태그 — 부모 kw-row의 프로필용 패딩 제거 (좌측 정렬) */
+.dt-card .kw-row{padding:0}
+/* 상태 전환 팝업 (관리자 — 호버 액션의 [상태] 클릭 시) */
+.dt-status-pop{
+  position:absolute;top:36px;left:8px;z-index:6;display:grid;gap:2px;padding:5px;
+  background:var(--dd-bg);border:1px solid var(--line-dark);border-radius:10px;box-shadow:var(--sh-dd);
+  animation:fade .15s;
+}
+.dt-status-pop button{font-size:calc(11px*var(--fs,1));padding:6px 14px;border-radius:7px;color:var(--dd-fg);text-align:left;transition:.13s;white-space:nowrap}
+.dt-status-pop button:hover{background:var(--dd-hv)}
+.dt-status-pop button.on{background:var(--accent);color:#fff}
+
+/* ---------- TRPG 플레이기록 (4.16) — 표 ---------- */
+.pl-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:calc(12.5px*var(--fs,1))}
+.pl-table col.c-date{width:92px}
+.pl-table col.c-wr{width:90px}
+.pl-table col.c-role{width:56px}   /* PL·GM·HO1 짧은 표기 전용 — 가장 좁게 (4.16) */
+.pl-table col.c-pt{width:82px}
+.pl-table col.c-url{width:36px}    /* 맨 끝 클립 칸 */
+.pl-table col.c-mng{width:58px}
+.pl-table col.c-with{width:22%}
+.pl-table th{font-size:calc(10px*var(--fs,1));letter-spacing:.14em;color:var(--faint);font-weight:600;text-align:center;padding:10px 6px;border-bottom:1.5px solid var(--line)}
+.pl-table th.sortable{cursor:var(--cur-pointer,pointer);user-select:none}
+.pl-table th.sortable:hover{color:var(--ink)}
+/* 줄 높이를 px로 못박는다 — 배수(1.55)로 두면 글꼴마다 소수점이 달라 줄마다 미세하게 어긋난다 */
+.pl-table td{padding:10px 6px;line-height:calc(20px*var(--fs,1));border-bottom:1px dashed var(--line);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-table tr:last-child td{border-bottom:none}
+.pl-table .td-sc{font-weight:600}  /* Scenario — 가장 넓고 가운데 정렬 (4.16) */
+.pl-table .td-sc a{border-bottom:1px solid var(--line);transition:.15s}
+.pl-table .td-sc a:hover{color:var(--accent);border-color:var(--accent)}
+.pl-table .td-role{font-size:calc(11px*var(--fs,1));letter-spacing:.06em;color:var(--sub)}
+.pl-table .td-date{font-size:calc(11.5px*var(--fs,1));color:var(--sub);letter-spacing:.03em}
+/* Playtime 밑줄·탭 이동은 모바일 전용 — PC는 맨 끝 클립 칸이 담당 (4.16) */
+@media (max-width:620px){
+  .pl-table .td-pt.linked{text-decoration:underline;text-underline-offset:3px;cursor:var(--cur-pointer,pointer)}
+  .pl-table .td-pt.linked:active{color:var(--accent)}
+}
+.pl-table .td-url{position:relative}
+.pl-table .td-url a{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;color:var(--sub);transition:.14s}
+.pl-table .td-url a:hover{background:rgba(127,127,127,.14);color:var(--ink)}
+.pl-table .td-mng button{width:22px;height:22px;border-radius:6px;font-size:calc(10.5px*var(--fs,1));color:var(--faint);transition:.13s;vertical-align:middle;margin:-2px 0}
+.pl-table .td-mng button:hover{background:rgba(127,127,127,.14);color:var(--ink)}
+/* 모바일 기본 4열: Date/Scenario/Role/Playtime (4.16 — 열 선택 설정은 메뉴 관리 구현 시) */
+@media (max-width:620px){.pl-table .hide-m,.pl-table col.c-wr,.pl-table col.c-with,.pl-table col.c-url,.pl-table col.c-mng{display:none}}
+
+/* ---------- 그림게시판 로드뷰 (4.10) ---------- */
+.roadview-item{display:grid;grid-template-columns:minmax(0,1fr) 450px;margin-bottom:22px;overflow:hidden;padding:0} /* 우측 댓글 영역을 채팅형에 맞게 조금 더 넓힘 */
+/* 그림별 상단 번호 영역 (v1.9) — 숫자만 표시 */
+.roadview-item .rv-head{grid-column:1/-1;padding:11px 18px;border-bottom:1px solid var(--line)}
+.roadview-item .rv-head b{font-size:calc(13.5px*var(--fs,1));letter-spacing:.08em}
+.rv-secret-badge{margin-left:9px;font-size:calc(8.5px*var(--fs,1));font-weight:700;letter-spacing:.12em;color:var(--faint)}
+.rv-secret-cover{width:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--faint);background:color-mix(in srgb,var(--panel-solid) 88%,var(--line))}
+.rv-secret-cover b{font-family:var(--serif);font-size:calc(17px*var(--fs,1));letter-spacing:.08em;color:var(--sub)}
+.rv-secret-cover span,.rv-secret-comments span{font-size:calc(11px*var(--fs,1))}
+.rv-secret-comments{align-items:center;justify-content:center;min-height:180px;color:var(--faint)}
+.roadview-item .art{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+/* 로드뷰 편집·삭제 — 이미지 호버 시에만 표시 */
+.rv-actions{opacity:0;pointer-events:none;transition:opacity .15s}
+.roadview-item .art:hover .rv-actions{opacity:1;pointer-events:auto}
+/* 배너 관리·장식 이미지 설정 — 호버 시에만 */
+.hv-actions{opacity:0;pointer-events:none;transition:opacity .15s}
+.banner:hover .hv-actions,.deco-wgt:hover .hv-actions{opacity:1;pointer-events:auto}
+.roadview-item .artimg{display:block;width:100%;height:auto}
+.roadview-item .rv-youtube{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.roadview-item .rv-youtube-folded{filter:blur(18px);background:color-mix(in srgb,var(--ink) 72%,var(--panel-solid))}
+.roadview-item .artimg.narrow{width:min(400px,100%)} /* 좁은 이미지: 확대하지 않고 가운데 (v1.8) */
+.roadview-item .art img{display:block;max-width:100%;height:auto;margin:0 auto}
+.roadview-item .art .meta{position:absolute;left:18px;bottom:14px;color:#fff;z-index:3;font-size:calc(11px*var(--fs,1))}
+.roadview-item .art .meta b{display:block;font-size:calc(15px*var(--fs,1));letter-spacing:.06em}
+.panel.roadview-item{background:transparent}
+.roadview-item>.rv-head,.roadview-item>.art{background:var(--panel)}
+.roadview-item>.cmt-side{
+  background:color-mix(in srgb,var(--panel-solid) 86%,transparent);
+  backdrop-filter:blur(5px);
+}
+
+/* 댓글 입력창은 항상 사이드 맨 아래 — 그림이 세로로 길어도 리스트가 내부 스크롤로 흡수 */
+.cmt-side{display:flex;flex-direction:column;border-left:1px solid var(--line);min-height:0;height:100%}
+.cmt-side .list{flex:1;min-height:120px;padding:18px 18px 14px;overflow:auto;scrollbar-color:var(--sb-thumb,#c9ccd2) transparent;scrollbar-width:thin}
+
+/* 로드비 댓글 — 메신저형 말풍선
+   사이트 관리자 계정의 댓글은 보는 사람과 무관하게 항상 왼쪽, 외부 댓글은 오른쪽에 놓는다. */
+.roadview-item .loadb-chat{display:flex;flex-direction:column;align-items:flex-end;margin:0 0 16px auto;max-width:86%;font-size:calc(13px*var(--fs,1))}
+.roadview-item .loadb-chat.admin{margin-left:0;margin-right:auto;align-items:flex-start}
+.roadview-item .loadb-chat.reply-depth{max-width:78%;margin-left:auto;margin-right:24px;padding-left:0;border-left:0}
+.roadview-item .loadb-chat.reply-depth.mine{margin-left:18px;margin-right:auto}
+.loadb-chat-meta{display:flex;align-items:center;gap:6px;margin:0 7px 4px;min-height:16px;color:var(--faint)}
+.loadb-chat-meta b{margin:0;font-size:calc(10.5px*var(--fs,1));font-weight:600;color:var(--sub)}
+.loadb-chat-meta .cmt-secret-mark{margin:0;font-size:calc(8.5px*var(--fs,1))}
+.loadb-chat-bubble{
+  --loadb-bubble-bg:#16243a;
+  --loadb-bubble-line:#c4a977;
+  --loadb-bubble-ink:#f4ead8;
+  position:relative;min-width:52px;max-width:100%;padding:10px 12px;border:1px solid var(--loadb-bubble-line);border-radius:16px 6px 16px 16px;background:var(--loadb-bubble-bg);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 5%,transparent);color:var(--loadb-bubble-ink)
+}
+.loadb-chat-bubble::before{content:"";position:absolute;right:-6px;top:10px;width:11px;height:11px;background:inherit;border-right:1px solid var(--loadb-bubble-line);border-top:1px solid var(--loadb-bubble-line);transform:rotate(45deg)}
+.loadb-chat.admin .loadb-chat-bubble{--loadb-bubble-bg:#22354c;border-radius:6px 16px 16px 16px}
+.loadb-chat.admin .loadb-chat-bubble::before{right:auto;left:-6px;border-right:0;border-top:0;border-left:1px solid var(--loadb-bubble-line);border-bottom:1px solid var(--loadb-bubble-line)}
+.loadb-chat-bubble p{position:relative;z-index:1;margin:0!important;line-height:1.65!important;color:inherit!important;white-space:pre-wrap;word-break:break-word}
+.loadb-chat-bubble .cmt-hidden{color:var(--loadb-bubble-ink)!important;font-style:italic}
+.loadb-chat-bubble .cmt-fold-button{position:relative;z-index:1;margin:0;border:0;padding:0;background:transparent;color:inherit}
+.loadb-chat-foot{display:flex;align-items:center;gap:7px;margin:4px 7px 0;min-height:15px;flex-direction:row-reverse}
+.loadb-chat.admin .loadb-chat-foot{flex-direction:row}
+.loadb-chat-date{margin:0!important;color:var(--faint);font-size:calc(8.5px*var(--fs,1))!important;white-space:nowrap}
+.loadb-chat-tools{display:flex;align-items:center;gap:5px;opacity:.35;transition:.14s}
+.loadb-chat:hover .loadb-chat-tools{opacity:1}
+.loadb-chat-tools button,.loadb-chat-tools .cmt-reply-action{margin:0;padding:0;border:0;background:transparent;color:var(--faint);font-size:calc(8.5px*var(--fs,1));line-height:1.2}
+.loadb-chat-tools button:hover,.loadb-chat-tools .cmt-reply-action:hover{color:var(--accent)}
+.loadb-chat-edit{position:relative;z-index:1;display:flex;gap:5px;min-width:min(300px,60vw)}
+.loadb-chat-edit .btn{padding:4px 8px;font-size:9px}
+
+.roadview-item{grid-auto-rows:minmax(0,auto)}
+.roadview-item .cmt-side{max-height:none}
+.cmt-options{display:flex;gap:14px;flex-wrap:wrap;padding:0 0 7px}
+.cmt-secret-mark{margin-left:7px;color:var(--accent)}
+.cmt-hidden{color:var(--faint);font-style:italic}
+.cmt-fold-button{display:block;margin-top:5px;padding:5px 8px;border:1px dashed var(--line);border-radius:7px;color:var(--faint);font-size:calc(11px*var(--fs,1));text-align:left}
+.cmt-fold-button:hover{color:var(--ink);border-color:var(--line-dark)}
+.cmt-reply-action{margin-left:8px;color:var(--faint);font-size:calc(11px*var(--fs,1));vertical-align:baseline}
+.cmt-reply-action:hover{color:var(--accent)}
+.cmt-reply-form{margin:-4px 0 14px 22px;padding:10px 10px 10px 12px;border-left:2px solid var(--line);background:color-mix(in srgb,var(--panel-solid) 58%,transparent);border-radius:0 8px 8px 0}
+.cmt-reply-form>small{display:block;margin-bottom:7px;color:var(--faint)}
+.cmt-reply-form .ci-row{display:flex;gap:6px}
+.cmt-reply-form .ci-row input{min-width:0;flex:1}
+
+/* ---------- 그림백업 (4.11) ---------- */
+.g-item{overflow:hidden;padding:0;cursor:var(--cur-pointer,pointer);transition:.2s}
+.g-item:hover{transform:translateY(-4px)}
+.g-item .thumb{aspect-ratio:4/3;position:relative;overflow:hidden}
+.g-item .thumb img{width:100%;height:100%;object-fit:cover}
+.g-item .typ{position:absolute;top:10px;left:10px;z-index:3}
+.g-item .info{padding:12px 15px}
+.g-item .info b{font-size:calc(13px*var(--fs,1));display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-item .info small{color:var(--faint);font-size:calc(10.5px*var(--fs,1))}
+/* 갤러리 목록 — 원본 비율 이미지가 세로로 자연스럽게 맞물리는 카드형 마asonry */
+.gallery-masonry{columns:3 280px;column-gap:16px}
+.gallery-post-card{display:inline-block;width:100%;margin:0 0 16px;padding:0;overflow:hidden;break-inside:avoid;vertical-align:top;cursor:var(--cur-pointer,pointer);transition:transform .2s ease,box-shadow .2s ease}
+.gallery-post-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.gallery-post-card:focus-visible{outline:2px solid var(--focus-bd,var(--accent));outline-offset:3px}
+.gallery-card-head{min-height:46px;padding:9px 11px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel-solid) 90%,transparent)}
+.gallery-card-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:#fff;font-family:var(--serif);font-size:calc(10px*var(--fs,1));font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.gallery-card-head b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12px*var(--fs,1));letter-spacing:.03em;color:var(--ink)}
+.gallery-card-marks{flex-shrink:0;color:var(--accent-soft);font-size:calc(9px*var(--fs,1));letter-spacing:-.08em}
+.gallery-card-media{position:relative;width:100%;overflow:hidden;background:color-mix(in srgb,var(--panel) 82%,var(--line))}
+.gallery-card-media.veil{border-radius:0}
+.gallery-card-media>img{display:block;width:100%;height:auto}
+.gallery-card-placeholder{width:100%;aspect-ratio:4/3}
+.gallery-card-media .cover{width:100%;border:0;border-radius:0;font-family:inherit}
+.gallery-card-actions{min-height:39px;padding:8px 11px;display:flex;align-items:center;gap:8px;border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-bottom:1px solid var(--line);color:var(--faint);font-size:calc(10px*var(--fs,1))}
+.gallery-card-actions>span:first-child{margin-right:auto;letter-spacing:.05em}
+.gallery-card-copy{padding:11px 13px 12px}
+.gallery-card-byline{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:calc(10px*var(--fs,1))}
+.gallery-card-byline b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.gallery-card-byline time{margin-left:auto;flex-shrink:0;color:var(--faint);font-size:calc(9px*var(--fs,1));letter-spacing:.04em}
+.gallery-card-tag{display:inline-flex;margin-bottom:7px;padding:3px 7px;border-radius:5px;background:color-mix(in srgb,var(--accent-soft) 18%,var(--panel));color:var(--accent);font-size:calc(9px*var(--fs,1));font-weight:700}
+.gallery-card-copy p{margin:0;color:var(--sub);font-size:calc(10.5px*var(--fs,1));line-height:1.65;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
+.gallery-card-foot{padding:8px 13px 10px;text-align:right;border-top:1px dashed var(--line);color:var(--faint);font-size:calc(8.5px*var(--fs,1));font-weight:700;letter-spacing:.14em}
+.gallery-card-foot span{color:var(--accent)}
+@media (max-width:960px){.gallery-masonry{columns:2 240px}}
+@media (max-width:620px){.gallery-masonry{columns:1}.gallery-post-card{margin-bottom:14px}}
+.list-item{display:flex;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);cursor:var(--cur-pointer,pointer);transition:.13s}
+.list-item:last-child{border-bottom:none}
+.list-item:hover{background:#f4f5f7}
+.list-item .th{width:74px;height:52px;border-radius:8px;flex-shrink:0;overflow:hidden}
+.list-item b{font-size:calc(13px*var(--fs,1));display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item small{color:var(--faint);font-size:calc(11px*var(--fs,1))}
+.upzone{border:2px dashed #c3c7ce;border-radius:var(--radius-s);background:#fafafb;padding:30px 20px;text-align:center;color:var(--faint);font-size:calc(12px*var(--fs,1));cursor:var(--cur-pointer,pointer);transition:.18s;margin-bottom:12px}
+.upzone:hover{border-color:var(--steel-3);color:var(--sub)}
+/* 선택된 이미지 행 — 큼직한 썸네일로 "선택됨" 느낌 (4.11) */
+.upfile-count{font-size:calc(11px*var(--fs,1));color:var(--sub);letter-spacing:.05em;margin:2px 0 8px}
+.upfile-row{display:flex;align-items:center;gap:12px;padding:9px 10px;border:1.5px solid var(--line);border-radius:var(--radius-s);background:#fff;margin-bottom:8px}
+.upfile-row .pv{width:86px;height:64px;border-radius:8px;overflow:hidden;flex-shrink:0;background:#eef0f2}
+.upfile-row .pv img{width:100%;height:100%;object-fit:cover}
+.upfile-row .nm{min-width:0;flex:1}
+.upfile-row .nm b{display:block;font-size:calc(12.5px*var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upfile-row .nm small{color:var(--faint);font-size:calc(10.5px*var(--fs,1))}
+.upfile-row .fx{cursor:var(--cur-pointer,pointer);color:var(--faint);width:24px;height:24px;display:grid;place-items:center;border-radius:6px;transition:.13s;flex-shrink:0}
+.upfile-row .fx:hover{background:#f2e6e7;color:var(--accent)}
+/* 단일형 뷰어 */
+/* 배경 하드코딩(남색) 제거 — 투명 이미지가 패널(테마) 색 위에 그대로 놓이게.
+   뷰어는 16:10 고정 프레임 — 이미지 크기가 바뀌어도 창 크기는 불변, 작은 이미지는 가운데 */
+.single-viewer{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:16/10}
+.single-viewer .nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(15,17,20,.45);color:#fff;display:grid;place-items:center;font-size:calc(15px*var(--fs,1));opacity:0;transition:.15s;z-index:2}
+.single-viewer:hover .nav{opacity:1}
+.single-viewer .nav:hover{background:rgba(15,17,20,.75)}
+.thumb-strip{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.thumb-strip .t{width:64px;height:48px;border-radius:8px;overflow:hidden;cursor:var(--cur-pointer,pointer);opacity:.6;transition:.15s;border:2px solid transparent}
+.thumb-strip .t:hover{opacity:1}
+/* 선택된 썸네일 — 표정 스트립과 같은 기준(디자인 탭 「입력 포커스」) */
+.thumb-strip .t.on{opacity:1;border-color:var(--focus-bd,var(--accent));box-shadow:var(--focus-ring,none)}
+
+/* ---------- TRPG 백업 (4.3) — 티켓형 스킨 ---------- */
+.trpg-layout{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:start}
+.ticket{display:grid;grid-template-columns:420px 1fr;background:var(--panel);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;cursor:var(--cur-pointer,pointer);box-shadow:var(--sh-sm);transition:.2s;position:relative}
+.ticket:hover{transform:translateY(-3px)}
+.ticket .stub-line{position:absolute;left:420px;top:0;bottom:0;border-right:2px dashed #c9ccd2;z-index:4}
+/* 절취선 위아래 반원 노치 — 색을 칠하지 않고 마스크로 실제 투명 구멍 (라이트/다크 무관) */
+.ticket{--notch-x:421px;
+  -webkit-mask-image:
+    radial-gradient(circle at var(--notch-x) 0, transparent 8.5px, #000 9px),
+    radial-gradient(circle at var(--notch-x) 100%, transparent 8.5px, #000 9px);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    radial-gradient(circle at var(--notch-x) 0, transparent 8.5px, #000 9px),
+    radial-gradient(circle at var(--notch-x) 100%, transparent 8.5px, #000 9px);
+  mask-composite:intersect;
+}
+.ticket .wide{position:relative;min-height:calc(420px*9/16);height:100%;overflow:hidden}
+.ticket .wide img{width:100%;height:100%;object-fit:cover}
+.ticket .wide .no{position:absolute;left:16px;top:12px;font-family:var(--serif);color:rgba(255,255,255,.55);letter-spacing:.3em;font-size:calc(11px*var(--fs,1))}
+.ticket .stub{padding:24px 22px 16px 30px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
+.ticket .stub .sc-title{font-family:'Noto Serif KR',serif;font-size:calc(26px*var(--fs,1));font-weight:700;letter-spacing:.04em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .stub .sc-catch{font-size:calc(11px*var(--fs,1));color:var(--faint);letter-spacing:.14em;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .stub .sc-catch::after{content:"";display:block;width:34px;height:2px;background:var(--accent);margin-top:12px}
+.ticket .stub .row{font-size:calc(12px*var(--fs,1));color:var(--sub);display:block;padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .stub .row b{color:var(--faint);font-weight:600;display:inline-block;min-width:48px;letter-spacing:.05em}
+/* 하단 문구 = 홈페이지 서브타이틀 연동 (v1.9), 한 줄 말줄임 */
+.ticket .stub .adm{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px;font-size:calc(9px*var(--fs,1)*var(--fs-logosub,1));color:var(--faint);letter-spacing:.2em;font-family:var(--font-logosub,var(--sans))}
+.ticket .stub .adm span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ticket .stub .adm span:last-child{white-space:nowrap;flex-shrink:0}
+.tagside{padding:16px}
+.tagside h4{font-size:calc(10.5px*var(--fs,1));letter-spacing:.15em;color:var(--faint);margin-bottom:10px}
+.tagside .tag{display:flex;justify-content:space-between;padding:7px 9px;font-size:calc(12px*var(--fs,1));border-radius:7px;cursor:var(--cur-pointer,pointer);transition:.13s}
+.tagside .tag:hover{background:#eef0f2}
+.tagside .tag.on{background:var(--btn-dark,var(--ink));color:var(--btn-dark-fg,#fff)}
+.tagside .tag small{color:var(--faint);font-size:calc(10px*var(--fs,1))}
+.tagside .tag.on small{color:var(--btn-dark-fg,#aab0ba);opacity:.65}
+/* 로그 본문 뷰어 — 격리 렌더 (iframe sandbox) */
+.log-frame{width:100%;height:65vh;border:none;border-radius:var(--radius-s);background:transparent;display:block} /* 높이 보고 전 기본값 — 내부 스크롤 가능, 보고 오면 전체 확장 */
+/* TRPG 기본형 리스트 — 한 줄에 두 개 (v2.0 사용자 확정) */
+/* .panel.flush의 위아래 4px 패딩이 옅은 패널색을 그대로 드러내 얇은 흰 띠처럼 보였다
+   (사용자 발견 — 「기본형 누르면 위에 이상한 흰영역」). 목록이 패널 가장자리에 바로 붙게 없앤다 */
+.panel.flush.trpg-basic{padding:0}
+.trpg-basic{display:grid;grid-template-columns:1fr 1fr}
+.trpg-basic .list-item{min-width:0}
+@media (max-width:900px){.trpg-basic{grid-template-columns:1fr}}
+.log-plain{white-space:pre-wrap;font-size:calc(13px*var(--fs,1));line-height:1.8;color:#2c3037;font-family:var(--sans)}
+
+/* ---------- 게시판 공통 (4.2) ---------- */
+.toolrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+/* 줄바꿈으로 검색·버튼 묶음이 아랫줄로 내려가도 오른쪽 정렬 유지 (v1.9 사용자 요청) */
+.toolrow > :last-child{margin-left:auto}
+.panel.flush{overflow:hidden;padding:4px 0}
+.board-list{padding:6px 0}
+.brow{display:grid;grid-template-columns:70px 1fr 90px 90px;gap:12px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line);font-size:calc(13px*var(--fs,1));cursor:var(--cur-pointer,pointer);transition:.13s}
+.brow:last-child{border-bottom:none}
+.brow:hover{background:#f4f5f7}
+.brow .cat{font-size:calc(10px*var(--fs,1));text-align:center}
+.brow .who,.brow .dt{font-size:calc(11.5px*var(--fs,1));color:var(--faint);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.brow b .cmt{color:var(--accent);font-size:calc(11px*var(--fs,1));margin-left:5px}
+/* 게시판 티켓형 스킨 (5.2 v1.9) — 왼쪽 16:9 썸네일 + 절취선 + 오른쪽 글 정보 */
+.bticket{display:grid;grid-template-columns:200px 1fr;background:var(--panel);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;cursor:var(--cur-pointer,pointer);box-shadow:var(--sh-sm);transition:.2s;position:relative}
+.bticket:hover{transform:translateY(-2px)}
+.bticket .bt-thumb{position:relative;min-height:calc(200px*9/16);overflow:hidden;border-right:2px dashed var(--line)}
+.bticket .bt-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bticket .bt-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#eceef1,#dfe2e7);font-family:var(--serif);font-size:calc(34px*var(--fs,1));color:var(--faint);letter-spacing:.1em}
+.bticket .bt-body{padding:14px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bticket .bt-title{font-family:'Noto Serif KR',serif;font-size:calc(16.5px*var(--fs,1));font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bticket .bt-title .cmt{color:var(--accent);font-size:calc(11px*var(--fs,1));margin-left:6px;font-family:var(--sans)}
+.bticket .bt-meta{margin-top:auto;font-size:calc(11px*var(--fs,1));color:var(--faint);letter-spacing:.05em}
+@media(max-width:620px){
+  .bticket{grid-template-columns:118px 1fr}
+  .bticket .bt-thumb{min-height:calc(118px*9/16)}
+  .bticket .bt-title{font-size:calc(14.5px*var(--fs,1))}
+}
+/* 본문 렌더 (MD/HTML 공통) */
+.post-body{font-size:calc(14.5px*var(--fs,1));line-height:1.85;color:#2c3037;word-break:break-word}
+.post-body h1,.post-body h2,.post-body h3{margin:18px 0 8px;line-height:1.4}
+.post-body h1{font-size:calc(22px*var(--fs,1))}.post-body h2{font-size:calc(19px*var(--fs,1))}.post-body h3{font-size:calc(16.5px*var(--fs,1))}
+.post-body p{margin:8px 0}
+/* 빈 줄 (v2.0 사용자 발견) — 에디터가 만든 빈 문단은 내용이 없어 높이가 0이라 그냥 사라져 보였다.
+   보이지 않는 공백을 하나 넣어 한 줄만큼의 자리를 만든다 */
+.post-body p:empty::before{content:"\00a0"}
+.post-body img{max-width:100%;border-radius:9px}
+/* 본문 안 이미지 — 눌러서 크게 볼 수 있다는 걸 커서로 알린다 (v2.0 사용자 요청).
+   링크로 감싼 이미지는 그 링크가 할 일이 따로 있으므로 제외 */
+.html-body img{cursor:zoom-in}
+.html-body a img{cursor:inherit}
+.post-body a{color:var(--accent);text-decoration:underline}
+.post-body blockquote{border-left:3px solid var(--line);padding:2px 14px;color:var(--sub);margin:10px 0}
+.post-body pre{background:#f0f1f3;border-radius:9px;padding:12px 14px;font-size:calc(12px*var(--fs,1));overflow-x:auto;margin:10px 0}
+.post-body code{background:#f0f1f3;border-radius:4px;padding:1px 5px;font-size:calc(12px*var(--fs,1))}
+.post-body ul,.post-body ol{padding-left:22px;margin:8px 0}
 .post-body hr{border:none;border-top:1px solid var(--line);margin:16px 0}
 .post-body table{border-collapse:collapse;margin:10px 0}
 .post-body th,.post-body td{border:1px solid var(--line);padding:6px 12px;font-size:calc(12.5px*var(--fs,1))}

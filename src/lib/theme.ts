@@ -232,7 +232,7 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
       ? `url("${t.bgImageId}")`
       : 'none',
     '--panel-solid': t.cardBg ?? '#fbfbfc',
-    '--panel': withAlpha(t.cardBg ?? '#fcfcfd', 0.78),
+    '--panel': withAlpha(t.cardBg ?? '#fcfcfd', 0.62),
     '--ink': cardFg, '--sub': cardSub, '--faint': cardFaint,
     '--sh-sm': sh(8, 26, 0.22),   // 작은 카드
     '--sh-md': sh(10, 40, 0.25),  // 패널·배너
@@ -280,7 +280,7 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
     '--seg-fg': t.segFg ?? '#8a8f98',
     // 위젯 (v2.0 사용자 요청) — 안 정하면 카드 색을 그대로 따라간다(지금까지의 모습).
     // 배경만 반투명 처리하는 것은 카드와 같은 규칙 — 배경 이미지를 깔았을 때 비쳐 보이게 한다
-    '--wg-bg': t.wgBg ? withAlpha(t.wgBg, 0.78) : withAlpha(t.cardBg ?? '#fcfcfd', 0.78),
+    '--wg-bg': t.wgBg ? withAlpha(t.wgBg, 0.62) : withAlpha(t.cardBg ?? '#fcfcfd', 0.62),
     '--wg-title': t.wgTitle ?? 'var(--faint)',
     '--wg-fg': t.wgFg ?? 'var(--ink)',
     // 테두리는 켤 때만 그린다 — 끄면 0이라 지금까지처럼 그림자만 남는다

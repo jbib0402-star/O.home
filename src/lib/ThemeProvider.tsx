@@ -47,17 +47,13 @@ const CSS_KEY = 'ohome.themeCss.v1';
 const PRESET_KEY = 'ohome.themePresets.v1';
 
 /**
- * 팔레트 교체 시에도 배경 이미지·헤더 표시·모서리 같은 "배치/표시 취향"은 유지한다.
- * 색 관련 값은 새 세이지 팔레트로 바꾸되 사용자가 올린 배경이나 UI 형태는 잃지 않게 한다.
+ * 팔레트 교체 시 헤더 표시·모서리 같은 배치 취향은 유지한다.
+ * 이번 테마 교체는 배경 이미지와 블러까지 디자인의 일부이므로 기존 배경 설정은 승계하지 않는다.
  */
 function keepDisplayPrefs(palette: ThemeVars, prev?: ThemeVars): ThemeVars {
   if (!prev) return { ...palette };
   return {
     ...palette,
-    bgType: prev.bgType ?? palette.bgType,
-    bgAngle: prev.bgAngle ?? palette.bgAngle,
-    bgImageId: prev.bgImageId,
-    bgBlur: prev.bgBlur ?? palette.bgBlur,
     pageHead: prev.pageHead ?? palette.pageHead,
     pageHeadM: prev.pageHeadM ?? palette.pageHeadM,
     radius: prev.radius ?? palette.radius,

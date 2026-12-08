@@ -7,8 +7,8 @@ import { adjust, hexToHsl, hslToHex, withAlpha } from './color';
 export type ThemeMode = 'light' | 'dark' | 'point' | 'custom';
 export type PointTone = 'dark' | 'light';
 
-/** 2026-09 세이지/연두 팔레트 전환 버전 — 저장된 구 팔레트의 1회 마이그레이션 판별용 */
-export const THEME_PALETTE_VERSION = 1;
+/** 2026-12 달빛 네모필라 팔레트 전환 버전 — 저장된 구 팔레트의 1회 마이그레이션 판별용 */
+export const THEME_PALETTE_VERSION = 2;
 
 /** 환경설정에서 항목별로 제어되는 테마 변수 (5.1 상세 설정 항목) */
 export interface ThemeVars {
@@ -93,26 +93,26 @@ export const DARK_THEME: ThemeVars = {
   radius: 14, radiusS: 9, shadow: 100, ddShadow: 100,
 };
 
-/** 라이트 모드 — 업로드 참고 이미지의 밝은 아이보리·세이지·연두 팔레트 */
+/** 기본 모드 — 몽환적인 우주 밤하늘과 달빛 네모필라 팔레트 */
 export const LIGHT_THEME: ThemeVars = {
-  bgG1: '#f7fbed', bgG2: '#eaf1e1',
-  bgType: 'gradient', bgAngle: 180, bgBlur: 0,
-  cardBg: '#fbfcf8', cardFg: '#425344',
-  topBg: '#f3f7e7', topFg: '#70836f', topHv: '#5f805f', topBrand: '#557055',
-  ddBg: '#fbfcf8', ddFg: '#526553', ddHv: '#8fb38c',
-  pageTitle: '#557055', pageDesc: '#81917e',
-  bgmBg: '#f3f7e7', bgmFg: '#4f6450', bgmIc: '#789078', bgmVol: '#6c856d',
-  sbThumb: '#a5c696', sbBd: '#eaf1e1',
-  searchBg: '#fbfcf8', searchFg: '#455847', searchIc: '#8da18b', searchBd: '#c9d9c1',
-  btnDark: '#5f805f', btnDarkFg: '#ffffff', btnDarkHv: '#557355',
-  memoBoard: '#eaf1e1', memoBoardBd: '#c2d8b4',
-  tabBg: '#eaf1e1', tabFg: '#708370', tabOnBg: '#fbfcf8', tabOnFg: '#425344',
-  segBg: '#eaf1e1', segFg: '#7c8f7b',
-  wgBg: '#fbfcf8', wgTitle: '#839582', wgFg: '#425344', wgBd: '#d7e3cf',
-  cropBg: '#eaf1e1',
-  focusColor: '#8fb38c', focusRing: 'glow', focusW: 3,
-  accent: '#62845f', accentSoft: '#a5c696',
-  radius: 14, radiusS: 9, shadow: 18, ddShadow: 16, shColor: '#80927c',
+  bgG1: '#07152f', bgG2: '#39346f',
+  bgType: 'image', bgImageId: '/celestial-nemophila-bg.webp', bgAngle: 165, bgBlur: 40,
+  cardBg: '#eaf2ff', cardFg: '#17284d',
+  topBg: '#07152f', topFg: '#c8d7f2', topHv: '#ffffff', topBrand: '#f2f6ff',
+  ddBg: '#111d3e', ddFg: '#d8e3f8', ddHv: '#91b7ff',
+  pageTitle: '#eef5ff', pageDesc: '#b9c9e7',
+  bgmBg: '#101d3d', bgmFg: '#edf5ff', bgmIc: '#b8ccef', bgmVol: '#dceaff',
+  sbThumb: '#7b91be', sbBd: '#101d3d',
+  searchBg: '#eaf2ff', searchFg: '#17284d', searchIc: '#6f82a8', searchBd: '#b8caea',
+  btnDark: '#253e73', btnDarkFg: '#ffffff', btnDarkHv: '#34538f',
+  memoBoard: '#dce8fa', memoBoardBd: '#afc3e6',
+  tabBg: '#dce8fa', tabFg: '#62769d', tabOnBg: '#f5f8ff', tabOnFg: '#17284d',
+  segBg: '#dce8fa', segFg: '#65799f',
+  wgBg: '#eaf2ff', wgTitle: '#6f83aa', wgFg: '#17284d', wgBorder: true, wgBd: '#c5d8f5',
+  cropBg: '#d6e3f7',
+  focusColor: '#8fb8f5', focusRing: 'glow', focusW: 3,
+  accent: '#678fd0', accentSoft: '#a9c9f5',
+  radius: 16, radiusS: 10, shadow: 34, ddShadow: 30, shColor: '#111a3f',
 };
 
 /**
@@ -228,6 +228,9 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
   return {
     '--bg-angle': `${t.bgAngle ?? 180}deg`,
     '--bg-blur': `${Math.max(0, t.bgBlur ?? 0)}px`,
+    '--bg-image': t.bgType === 'image' && t.bgImageId && /^(https?:|data:|blob:|\/)/.test(t.bgImageId)
+      ? `url("${t.bgImageId}")`
+      : 'none',
     '--panel-solid': t.cardBg ?? '#fbfbfc',
     '--panel': withAlpha(t.cardBg ?? '#fcfcfd', 0.94),
     '--ink': cardFg, '--sub': cardSub, '--faint': cardFaint,

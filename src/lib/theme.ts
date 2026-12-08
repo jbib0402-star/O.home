@@ -8,7 +8,7 @@ export type ThemeMode = 'light' | 'dark' | 'point' | 'custom';
 export type PointTone = 'dark' | 'light';
 
 /** 2026-12 달빛 네모필라 팔레트 전환 버전 — 저장된 구 팔레트의 1회 마이그레이션 판별용 */
-export const THEME_PALETTE_VERSION = 2;
+export const THEME_PALETTE_VERSION = 3;
 
 /** 환경설정에서 항목별로 제어되는 테마 변수 (5.1 상세 설정 항목) */
 export interface ThemeVars {
@@ -96,7 +96,7 @@ export const DARK_THEME: ThemeVars = {
 /** 기본 모드 — 몽환적인 우주 밤하늘과 달빛 네모필라 팔레트 */
 export const LIGHT_THEME: ThemeVars = {
   bgG1: '#07152f', bgG2: '#39346f',
-  bgType: 'image', bgImageId: '/celestial-nemophila-bg.webp', bgAngle: 165, bgBlur: 40,
+  bgType: 'image', bgImageId: '/celestial-nemophila-bg.webp', bgAngle: 165, bgBlur: 8,
   cardBg: '#eaf2ff', cardFg: '#17284d',
   topBg: '#07152f', topFg: '#c8d7f2', topHv: '#ffffff', topBrand: '#f2f6ff',
   ddBg: '#111d3e', ddFg: '#d8e3f8', ddHv: '#91b7ff',

@@ -30,7 +30,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr);
   align-items: start;
   gap: clamp(16px, 2.4vw, 28px);
 }
@@ -58,7 +58,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 560px;
+  max-width: 680px;
   margin: 0 auto 12px;
   padding: 6% 15% 7% 7%;
   aspect-ratio: 1.14;

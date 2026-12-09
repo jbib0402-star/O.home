@@ -30,7 +30,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(275px, 1fr) minmax(0, 1.95fr);
   align-items: start;
   gap: clamp(16px, 2.4vw, 28px);
 }
@@ -58,7 +58,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 680px;
+  max-width: 370px;
   margin: 0 auto 12px;
   padding: 6% 15% 7% 7%;
   aspect-ratio: 1.14;
@@ -142,7 +142,7 @@
 
 .label {
   position: relative;
-  width: 35%;
+  width: 66.666%;
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid #eedab67d;
@@ -484,12 +484,11 @@
 @media (max-width: 760px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .deckAnchor { width: min(100%, 460px); justify-self: center; }
-  .turntable { width: 76%; max-width: 360px; }
 }
 
 @media (max-width: 540px) {
   .header { align-items: center; }
-  .turntable { width: 78%; max-width: 330px; }
+  .turntable { max-width: 300px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collectionHead { flex-wrap: wrap; }
   .search { width: 100%; }

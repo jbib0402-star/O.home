@@ -30,7 +30,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(275px, 1fr) minmax(0, 1.95fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
   align-items: start;
   gap: clamp(16px, 2.4vw, 28px);
 }
@@ -58,7 +58,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 370px;
+  max-width: 560px;
   margin: 0 auto 12px;
   padding: 6% 15% 7% 7%;
   aspect-ratio: 1.14;
@@ -484,11 +484,12 @@
 @media (max-width: 760px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .deckAnchor { width: min(100%, 460px); justify-self: center; }
+  .turntable { width: 76%; max-width: 360px; }
 }
 
 @media (max-width: 540px) {
   .header { align-items: center; }
-  .turntable { max-width: 300px; }
+  .turntable { width: 78%; max-width: 330px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collectionHead { flex-wrap: wrap; }
   .search { width: 100%; }

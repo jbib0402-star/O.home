@@ -3,7 +3,7 @@
 // 스키마·권한: supabase/schema.sql
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
-  Backend, BackendCheck, BackendConfig, BackendUser, ListItem, diffList, metaOf,
+  Backend, BackendCheck, BackendConfig, BackendUser, ListItem, diffCollectionList, metaOf,
 } from './types';
 import { visFloorOf } from '../visFloor';
 
@@ -186,7 +186,7 @@ export async function createSupabaseBackend(
     },
 
     async syncList<T extends ListItem>(coll: string, prev: T[], next: T[], uid: string | null) {
-      const { inserts, updates, deletes } = diffList(prev, next, coll !== 'record_collection');
+      const { inserts, updates, deletes } = diffCollectionList(coll, prev, next);
       const toRow = ({ item, sort }: { item: T; sort: number }) => {
         const { authorId, visibility, editorIds } = metaOf(item, uid, visFloorOf(coll, item));
         return { id: item.id, data: item, author_id: authorId, visibility, editor_ids: editorIds, sort };

@@ -7,7 +7,7 @@
 //  · 문서 = 항목 하나, 필드는 { data, authorId, visibility, sort }
 //  · 관리자 판정은 meta/owner 문서 — 첫 로그인 계정이 소유자로 등록된다(규칙이 1회만 허용)
 import {
-  Backend, BackendCheck, BackendConfig, BackendUser, ListItem, diffList, metaOf,
+  Backend, BackendCheck, BackendConfig, BackendUser, ListItem, diffCollectionList, metaOf,
 } from './types';
 import { visFloorOf } from '../visFloor';
 
@@ -282,7 +282,7 @@ export async function createFirebaseBackend(cfg: FirebaseCfg): Promise<Backend> 
     },
 
     async syncList<T extends ListItem>(coll: string, prev: T[], next: T[], uid: string | null) {
-      const { inserts, updates, deletes } = diffList(prev, next, coll !== 'record_collection');
+      const { inserts, updates, deletes } = diffCollectionList(coll, prev, next);
       const ops = [...inserts, ...updates];
       // Firestore 배치는 500개 제한 — 넉넉히 400개씩 끊는다
       const chunk = <X,>(arr: X[], n: number) =>

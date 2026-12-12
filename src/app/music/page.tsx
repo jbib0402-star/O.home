@@ -529,6 +529,10 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
             hidden={!temporary && !ticket}
             onTouchStart={temporary ? undefined : event => {
               suppressTicketClick.current = false;
+              if ((event.target as Element).closest('button')?.closest('[data-music-actions]')) {
+                touchStart.current = null;
+                return;
+              }
               const touch = event.touches.length === 1 ? event.touches[0] : null;
               touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
             }}
@@ -564,10 +568,10 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
                 style={temporary ? undefined : {
                   '--ticket-offset': `${offset === 0 ? 0 : Math.sign(offset) * (38 + Math.abs(offset) * 63)}px`,
                 } as CSSProperties}
-                draggable={temporary && canReorder} onDragStart={() => { if (temporary) setDragId(item.id); }} onDragEnd={() => setDragId(null)}
                 onDragOver={e => { if (temporary && canReorder) e.preventDefault(); }}
                 onDrop={() => { if (temporary && dragId) reorder(dragId, item.id); setDragId(null); }}>
-                {temporary && canReorder && <span className="music-grip" aria-label="순서 변경">⠿</span>}
+                {temporary && canReorder && <span className="music-grip" aria-label="순서 변경" draggable
+                  onDragStart={() => setDragId(item.id)} onDragEnd={() => setDragId(null)}>⠿</span>}
                 <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" tabIndex={!temporary && outside ? -1 : undefined}
                   onClick={() => temporary || centered ? selectTrack(item) : focusTicket(item)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -577,13 +581,13 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
                 </button>
                 {temporary && active && <span className="music-playing-badge">NOW PLAYING</span>}
                 {temporary && <span className="music-row-date">{fmtDate(item.date)}</span>}
-                {(temporary || centered) && (canEdit || canDelete || (!temporary && canReorder)) && <span className={temporary ? "music-actions" : styles.actions}>
+                {(temporary || centered) && (canEdit || canDelete || (!temporary && canReorder)) && <span data-music-actions className={temporary ? "music-actions" : styles.actions}>
                   {!temporary && canReorder && <>
                     <button type="button" aria-label="재생 순서 앞으로" disabled={order <= 0} onClick={() => reorder(item.id, items[order - 1].id)}>↑</button>
                     <button type="button" aria-label="재생 순서 뒤로" disabled={order >= items.length - 1} onClick={() => reorder(item.id, items[order + 1].id)}>↓</button>
                   </>}
                   {canEdit && <button onClick={() => startEdit(item)}>{temporary ? 'EDIT' : '수정'}</button>}
-                  {canDelete && <button onClick={() => setDeleting(item)}>{temporary ? 'DELETE' : '삭제'}</button>}
+                  {canDelete && <button type="button" aria-label={item.title + ' 삭제'} onClick={() => setDeleting(item)}>{temporary ? 'DELETE' : '삭제'}</button>}
                 </span>}
               </article>
             );
@@ -642,14 +646,21 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
       <ConfirmModal open={deleting !== null} title="노래를 삭제하시겠습니까?" body={deleting?.title ?? ''} onClose={() => setDeleting(null)}
         buttons={[
           { label: 'DELETE', kind: 'accent', onClick: () => {
-            const id = deleting!.id;
-            const next = items.filter(it => it.id !== id).map((it, index) => ({ ...it, musicOrder: index }));
-            setItems(next);
-            if (currentId === id) {
+            if (!deleting) return;
+            const id = deleting.id;
+            const next = items.filter(it => it.id !== id);
+            setAll(all.filter(it => it.id !== id));
+            if (current?.id === id) {
+              pendingTrack.current = null;
+              currentRef.current = next[0]?.id ?? null;
+              setPlaying(false);
+              setElapsed(0);
+              setDuration(0);
               playerRef.current?.stopVideo();
               setCurrentId(next[0]?.id ?? null);
               if (next[0]?.youtubeId) playerRef.current?.cueVideoById(next[0].youtubeId);
             }
+            setBrowsedTicket(undefined);
             setDeleting(null);
           } },
           { label: 'CANCEL', kind: 'ghost', onClick: () => setDeleting(null) },

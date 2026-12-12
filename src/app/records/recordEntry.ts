@@ -10,6 +10,7 @@ export interface RecordEntry {
   title: string;
   artist: string;
   note: string;
+  visibility?: 'public' | 'private';
   imgId?: string;
   folderId?: string;
   beat?: RecordBeat;

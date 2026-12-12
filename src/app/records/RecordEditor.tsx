@@ -19,6 +19,7 @@ export function RecordEditor({ entry, folders, initialFolderId, userId, onClose,
   const [folderId, setFolderId] = useState(entry ? entry.folderId ?? '' : initialFolderId ?? '');
   const selectedFolder = folders.find(folder => folder.id === folderId);
   const [note, setNote] = useState(entry?.note ?? '');
+  const [visibility, setVisibility] = useState(entry?.visibility ?? 'public');
   const [imgId, setImgId] = useState(entry?.imgId);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
@@ -69,7 +70,7 @@ export function RecordEditor({ entry, folders, initialFolderId, userId, onClose,
       const ok = onSave({
         id: entry?.id ?? newId(), authorId: entry?.authorId ?? userId,
         date: entry?.date ?? new Date().toISOString(), youtubeId,
-        title: title.trim(), artist: artist.trim(), note: note.trim(), imgId: cover, folderId: selectedFolder?.id,
+        title: title.trim(), artist: artist.trim(), note: note.trim(), imgId: cover, folderId: selectedFolder?.id, visibility,
       });
       if (ok) onClose();
       else setMessage('이미 보관함에 있는 링크이거나 수정할 곡이 삭제됐어요.');
@@ -106,6 +107,12 @@ export function RecordEditor({ entry, folders, initialFolderId, userId, onClose,
           <label>아티스트<KInput maxLength={120} value={artist} onChange={e => setArtist(e.target.value)} /></label>
           <label>한 줄 메모<KTextarea rows={2} maxLength={300} value={note}
             placeholder="이 곡을 모아두고 싶은 이유" onChange={e => setNote(e.target.value)} /></label>
+          <label>공개 범위
+            <select value={visibility} onChange={e => setVisibility(e.target.value === 'private' ? 'private' : 'public')}>
+              <option value="public">전체 공개</option>
+              <option value="private">비공개 (작성자·관리자만)</option>
+            </select>
+          </label>
           {folders.length > 0 && (
             <label>폴더
               <select value={selectedFolder?.id ?? ''} onChange={e => setFolderId(e.target.value)}>

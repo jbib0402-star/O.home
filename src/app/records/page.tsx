@@ -41,6 +41,7 @@ export default function RecordsPage() {
   useEffect(() => { if (gallery.current) gallery.current.scrollTop = 0; }, [activeFilter, search]);
 
   const tracks = entries.filter(item => item.kind !== 'folder')
+    .filter(item => item.visibility !== 'private' || isAdmin || item.authorId === user?.id)
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const inFolder = tracks.filter(entry => activeFilter === ALL || (folderOf(entry)?.id ?? UNFILED) === activeFilter);
   const selected = tracks.find(entry => entry.id === selection?.id) ?? inFolder[0];
@@ -153,6 +154,7 @@ export default function RecordsPage() {
                       </button>
                       <div className={styles.cardFooter}>
                         <time dateTime={entry.date}>{fmtDate(entry.date)}</time>
+                        {entry.visibility === 'private' && <span className={styles.folderTag}>🔒 비공개</span>}
                         {activeFilter === ALL && folder && <button type="button" className={styles.folderTag}
                           onClick={() => setFolderFilter(folder.id)}>{folder.title}</button>}
                         {canEdit(entry) && (

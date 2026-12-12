@@ -13,6 +13,7 @@ import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { EditableDesc, PageTitle } from '@/components/ui/PageText';
 import { useToast } from '@/components/ui/Toast';
 import { putBlob, useBlobUrl } from '@/lib/blobStore';
+import { getSetting, setSetting, onSettingChange } from '@/lib/settingStore';
 import styles from './music.module.css';
 
 const MUSIC_SEC = '__music__';
@@ -20,7 +21,9 @@ const QUICK_KEY = 'ohome.quickmusic.v1';
 const QUICK_META_KEY = 'ohome.quickmusic.meta.v1';
 const DAY = 24 * 60 * 60 * 1000;
 type QuickMeta = { title: string; bgId?: string; expiresAt?: string };
-type Draft = { url: string; title: string; artist: string; note: string };
+type Draft = { url: string; title: string; artist: string; note: string; folder: string };
+type ListSort = 'manual' | 'recent' | 'title';
+const FOLDER_KEY = 'ohome.musicfolders.v1';
 type RepeatMode = 'none' | 'one' | 'all';
 type YTState = { data: number };
 type YTPlayer = {
@@ -30,7 +33,7 @@ type YTPlayer = {
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   setVolume: (volume: number) => void; destroy: () => void;
 };
-const EMPTY: Draft = { url: '', title: '', artist: '', note: '' };
+const EMPTY: Draft = { url: '', title: '', artist: '', note: '', folder: '' };
 const clamp = (n: number) => Math.max(0, Number.isFinite(n) ? n : 0);
 const clock = (seconds: number) => {
   const s = Math.floor(clamp(seconds));
@@ -54,6 +57,30 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const [theater, setTheater] = useState(false);
   const [playbackHint, setPlaybackHint] = useState('');
   const [query, setQuery] = useState('');
+  const [listView, setListView] = useState<'ticket' | 'compact'>('ticket');
+  const [sort, setSort] = useState<ListSort>('manual');
+  const [folderFilter, setFolderFilter] = useState<string | null>(null);
+  const [savedFolders, setSavedFolders] = useState<string[]>([]);
+  const [folderOpen, setFolderOpen] = useState(false);
+  const [folderName, setFolderName] = useState('');
+  const [jumpToCurrent, setJumpToCurrent] = useState(0);
+  const folders = [...new Set([...savedFolders, ...items.map(item => item.musicFolder).filter((name): name is string => !!name)])].sort((a, b) => a.localeCompare(b, 'ko'));
+  const compact = !temporary && listView === 'compact';
+  const ticketMode = !temporary && !compact;
+  useEffect(() => {
+    if (temporary) return;
+    const read = () => setSavedFolders(getSetting<string[]>(FOLDER_KEY, []));
+    read();
+    return onSettingChange(key => { if (key === FOLDER_KEY) read(); });
+  }, [temporary]);
+  useEffect(() => {
+    if (temporary) return;
+    try { if (localStorage.getItem('ohome.musicview.v1') === 'compact') setListView('compact'); } catch {}
+  }, [temporary]);
+  const changeView = (view: 'ticket' | 'compact') => {
+    setListView(view);
+    try { localStorage.setItem('ohome.musicview.v1', view); } catch {}
+  };
   const [browsedTicket, setBrowsedTicket] = useState<{
     id: string; currentId?: string;
   }>();
@@ -162,9 +189,18 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const current = items.find(it => it.id === currentId) ?? items[0] ?? null;
   const visible = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
-    if (!temporary || !q) return items;
-    return items.filter(it => [it.title, it.artist, it.note].some(v => v?.toLocaleLowerCase().includes(q)));
-  }, [items, query, temporary]);
+    const filtered = items.filter(it => (temporary || folderFilter === null || (it.musicFolder ?? '') === folderFilter)
+      && (!q || [it.title, it.artist, it.note].some(v => v?.toLocaleLowerCase().includes(q))));
+    if (!temporary && sort === 'recent') filtered.sort((a, b) => b.date.localeCompare(a.date));
+    if (!temporary && sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+    return filtered;
+  }, [items, query, temporary, folderFilter, sort]);
+  useEffect(() => {
+    if (!jumpToCurrent || !compact) return;
+    const list = ticketListRef.current;
+    const row = list?.querySelector<HTMLElement>('[data-selected="true"]');
+    if (list && row) list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  }, [jumpToCurrent, compact]);
 
   useEffect(() => {
     if (!items.length) { setCurrentId(null); return; }
@@ -315,7 +351,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const cycleRepeat = () => setRepeat(v => v === 'none' ? 'one' : v === 'one' ? 'all' : 'none');
   const repeatLabel = repeat === 'one' ? '한 곡 반복' : repeat === 'all' ? '전체 반복' : '반복 없음';
 
-  const startAdd = () => { setEditing(null); setDraft(EMPTY); setModalOpen(true); };
+  const startAdd = () => { setEditing(null); setDraft({ ...EMPTY, folder: folderFilter ?? '' }); setModalOpen(true); };
   const addFromLink = async () => {
     if (quickAdding) return;
     const youtubeId = youtubeVideoId(quickUrl);
@@ -331,6 +367,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
       const item: RoadItem = {
         id: newId(), ...(temporary ? {} : { secId: MUSIC_SEC }), music: true, musicOrder: items.length,
         title: meta.title?.trim() || 'YouTube 영상', artist: meta.author?.trim() || '', note: '', youtubeId,
+        ...(!temporary && folderFilter ? { musicFolder: folderFilter } : {}),
         author: user!.nickname, authorId: user!.id, date: new Date().toISOString(),
         ph: '', ratio: '16 / 9', fold: null, comments: [], visibility: 'public',
       };
@@ -347,7 +384,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   };
   const startEdit = (item: RoadItem) => {
     setEditing(item);
-    setDraft({ url: item.youtubeId ? `https://youtu.be/${item.youtubeId}` : '', title: item.title, artist: item.artist ?? '', note: item.note ?? '' });
+    setDraft({ url: item.youtubeId ? `https://youtu.be/${item.youtubeId}` : '', title: item.title, artist: item.artist ?? '', note: item.note ?? '', folder: item.musicFolder ?? '' });
     setModalOpen(true);
   };
   const closeModal = () => { setModalOpen(false); setEditing(null); setDraft(EMPTY); };
@@ -356,7 +393,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
     if (!youtubeId) { toast('올바른 유튜브 링크를 입력해 주세요'); return; }
     if (!draft.title.trim()) { toast('곡 제목을 입력해 주세요'); return; }
     if (editing) {
-      setItems(items.map(it => it.id === editing.id ? { ...it, youtubeId, title: draft.title.trim(), artist: draft.artist.trim(), note: draft.note.trim() } : it));
+      setAll(all.map(it => it.id === editing.id ? { ...it, youtubeId, title: draft.title.trim(), artist: draft.artist.trim(), note: draft.note.trim(), ...(!temporary ? { musicFolder: draft.folder } : {}) } : it));
       if (editing.id === currentId) playerRef.current?.cueVideoById(youtubeId);
       toast('곡 정보를 수정했습니다');
     } else {
@@ -366,6 +403,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
       const item: RoadItem = {
         id: newId(), ...(temporary ? {} : { secId: MUSIC_SEC }), music: true, musicOrder: items.length,
         title: draft.title.trim(), artist: draft.artist.trim(), note: draft.note.trim(), youtubeId,
+        ...(!temporary && draft.folder ? { musicFolder: draft.folder } : {}),
         author: user!.nickname, authorId: user!.id, date: new Date().toISOString(),
         ph: '', ratio: '16 / 9', fold: null, comments: [], visibility: 'public',
       };
@@ -395,7 +433,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
     ?? visible.find(item => item.id === current?.id) ?? visible[0];
   const ticketIndex = visible.findIndex(item => item.id === ticket?.id);
   const firstTicket = Math.max(0, ticketIndex - 3);
-  const tickets = temporary ? visible : visible.slice(firstTicket, ticketIndex + 4);
+  const tickets = ticketMode ? visible.slice(firstTicket, ticketIndex + 4) : visible;
 
   const focusTicket = (item: RoadItem) => {
     setBrowsedTicket({ id: item.id, currentId: current?.id });
@@ -419,11 +457,11 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
 
   useEffect(() => {
     const list = ticketListRef.current;
-    if (!list) return;
+    if (!list || !ticketMode) return;
     const listener = (event: WheelEvent) => onTicketWheel(event);
     list.addEventListener('wheel', listener, { passive: false });
     return () => list.removeEventListener('wheel', listener);
-  }, [temporary, theater]);
+  }, [ticketMode, theater]);
 
   const quickAddForm = canAdd && (
     <form className={temporary ? "music-quick-add" : styles.quickAdd} onSubmit={e => { e.preventDefault(); void addFromLink(); }}>
@@ -517,17 +555,44 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
               <SearchBar onSearch={setQuery} />
             </div> : canAdd && <button className={styles.add} onClick={startAdd}>＋ 영상 추가</button>}
           </div>
-          <div className={temporary ? styles.temporaryLayout : styles.tickets} tabIndex={temporary ? undefined : -1}
-            onKeyDown={temporary ? undefined : event => {
+          {!temporary && <div className={styles.listTools}>
+            <div className={styles.toolRow}>
+              <button type="button" aria-pressed={!compact} onClick={() => changeView('ticket')}>티켓형</button>
+              <button type="button" aria-pressed={compact} onClick={() => changeView('compact')}>목록형</button>
+              <button type="button" disabled={!current} onClick={() => {
+                setQuery(''); setFolderFilter(null); setBrowsedTicket(undefined); setJumpToCurrent(n => n + 1);
+              }}>재생 곡 위치</button>
+            </div>
+            <input type="search" aria-label="음악 검색" placeholder="곡 제목 · 아티스트 검색" value={query} onChange={e => setQuery(e.target.value)} />
+            <div className={styles.toolRow}>
+              <select aria-label="폴더 선택" value={folderFilter === null ? 'all' : 'folder:' + folderFilter}
+                onChange={e => setFolderFilter(e.target.value === 'all' ? null : e.target.value.slice(7))}>
+                <option value="all">전체 폴더</option>
+                <option value="folder:">미분류</option>
+                {folders.map(folder => <option key={folder} value={'folder:' + folder}>{folder}</option>)}
+              </select>
+              {isAdmin && <button type="button" onClick={() => { setFolderName(''); setFolderOpen(true); }}>＋ 폴더</button>}
+            </div>
+            <div className={styles.toolRow}>
+              <select aria-label="목록 정렬" value={sort} onChange={e => setSort(e.target.value as ListSort)}>
+                <option value="manual">직접 지정 순서</option>
+                <option value="recent">최신 등록순</option>
+                <option value="title">제목순</option>
+              </select>
+              <small>{visible.length} / {items.length}곡</small>
+            </div>
+          </div>}
+          <div className={temporary ? styles.temporaryLayout : styles.tickets} tabIndex={ticketMode ? -1 : undefined}
+            onKeyDown={!ticketMode ? undefined : event => {
               if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
                 event.preventDefault();
                 event.currentTarget.focus({ preventScroll: true });
                 moveTicket(event.key === 'ArrowUp' ? -1 : 1);
               }
             }}>
-          <div className={temporary ? styles.temporaryLayout : styles.ticketWindow} ref={temporary ? undefined : ticketListRef}
-            hidden={!temporary && !ticket}
-            onTouchStart={temporary ? undefined : event => {
+          <div className={temporary ? styles.temporaryLayout : compact ? styles.compactWindow : styles.ticketWindow} ref={temporary ? undefined : ticketListRef}
+            hidden={ticketMode && !ticket}
+            onTouchStart={!ticketMode ? undefined : event => {
               suppressTicketClick.current = false;
               if ((event.target as Element).closest('button')?.closest('[data-music-actions]')) {
                 touchStart.current = null;
@@ -536,7 +601,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
               const touch = event.touches.length === 1 ? event.touches[0] : null;
               touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
             }}
-            onTouchEnd={temporary ? undefined : event => {
+            onTouchEnd={!ticketMode ? undefined : event => {
               const start = touchStart.current;
               touchStart.current = null;
               if (!start) return;
@@ -546,8 +611,8 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
               suppressTicketClick.current = true;
               moveTicket(dy < 0 ? 1 : -1);
             }}
-            onTouchCancel={temporary ? undefined : () => { touchStart.current = null; }}
-            onClickCapture={temporary ? undefined : event => {
+            onTouchCancel={!ticketMode ? undefined : () => { touchStart.current = null; }}
+            onClickCapture={!ticketMode ? undefined : event => {
               if (suppressTicketClick.current && event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType === 'touch') {
                 event.stopPropagation();
               }
@@ -559,30 +624,30 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
             const outside = Math.abs(offset) > 2;
             const order = items.findIndex(track => track.id === item.id);
             const active = current?.id === item.id;
-            const canEdit = temporary ? !!user : !!item.authorId && item.authorId === user?.id;
+            const canEdit = temporary ? !!user : isAdmin || (!!item.authorId && item.authorId === user?.id);
             const canDelete = temporary ? !!user : isAdmin || canEdit;
             return (
-              <article className={temporary ? `music-item ${active ? 'active' : ''}` : styles.row} data-selected={active} key={item.id}
-                data-centered={!temporary && centered || undefined}
-                aria-hidden={!temporary && outside || undefined}
-                style={temporary ? undefined : {
+              <article className={temporary ? `music-item ${active ? 'active' : ''}` : compact ? styles.compactRow : styles.row} data-selected={active} key={item.id}
+                data-centered={ticketMode && centered || undefined}
+                aria-hidden={ticketMode && outside || undefined}
+                style={!ticketMode ? undefined : {
                   '--ticket-offset': `${offset === 0 ? 0 : Math.sign(offset) * (38 + Math.abs(offset) * 63)}px`,
                 } as CSSProperties}
                 onDragOver={e => { if (temporary && canReorder) e.preventDefault(); }}
                 onDrop={() => { if (temporary && dragId) reorder(dragId, item.id); setDragId(null); }}>
                 {temporary && canReorder && <span className="music-grip" aria-label="순서 변경" draggable
                   onDragStart={() => setDragId(item.id)} onDragEnd={() => setDragId(null)}>⠿</span>}
-                <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" tabIndex={!temporary && outside ? -1 : undefined}
-                  onClick={() => temporary || centered ? selectTrack(item) : focusTicket(item)}>
+                <button className={temporary ? "music-summary" : styles.summary} aria-current={!temporary && active ? true : undefined} type="button" tabIndex={ticketMode && outside ? -1 : undefined}
+                  onClick={() => !ticketMode || centered ? selectTrack(item) : focusTicket(item)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" />
-                  <span className={temporary ? "music-copy" : styles.copy}><b>{item.title}</b>{item.artist && <span>{item.artist}</span>}{temporary && item.note && <small>{item.note}</small>}</span>
+                  <img src={`https://i.ytimg.com/vi/${item.youtubeId}/mqdefault.jpg`} alt="" loading={compact ? 'lazy' : undefined} />
+                  <span className={temporary ? "music-copy" : styles.copy}><b>{item.title}</b>{item.artist && <span>{item.artist}</span>}{compact && item.musicFolder && <span>{item.musicFolder}</span>}{temporary && item.note && <small>{item.note}</small>}</span>
                   {!temporary && active && <span className={styles.ticketMark} aria-hidden="true" />}
                 </button>
                 {temporary && active && <span className="music-playing-badge">NOW PLAYING</span>}
                 {temporary && <span className="music-row-date">{fmtDate(item.date)}</span>}
-                {(temporary || centered) && (canEdit || canDelete || (!temporary && canReorder)) && <span data-music-actions className={temporary ? "music-actions" : styles.actions}>
-                  {!temporary && canReorder && <>
+                {(!ticketMode || centered) && (canEdit || canDelete || (!temporary && canReorder)) && <span data-music-actions className={temporary ? "music-actions" : styles.actions}>
+                  {!temporary && canReorder && sort === 'manual' && <>
                     <button type="button" aria-label="재생 순서 앞으로" disabled={order <= 0} onClick={() => reorder(item.id, items[order - 1].id)}>↑</button>
                     <button type="button" aria-label="재생 순서 뒤로" disabled={order >= items.length - 1} onClick={() => reorder(item.id, items[order + 1].id)}>↓</button>
                   </>}
@@ -593,13 +658,13 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
             );
           })}
           </div>
-          {!temporary && ticket && <div className={styles.ticketNav}>
+          {ticketMode && ticket && <div className={styles.ticketNav}>
             <button type="button" aria-label="이전 티켓" onClick={() => moveTicket(-1)} disabled={ticketIndex <= 0}>⌃</button>
             <span aria-live="polite" aria-atomic="true">{ticketIndex + 1} / {visible.length}</span>
             <button type="button" aria-label="다음 티켓" onClick={() => moveTicket(1)} disabled={ticketIndex >= visible.length - 1}>⌄</button>
           </div>}
           {visible.length === 0 && <div className={temporary ? 'music-empty' : styles.listEmpty}>
-            등록된 노래가 없습니다
+            {query || folderFilter !== null ? '조건에 맞는 노래가 없습니다' : '등록된 노래가 없습니다'}
           </div>}
           </div>
           {!temporary && quickAddForm}
@@ -614,8 +679,24 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
           <label><span>SONG</span><KInput value={draft.title} placeholder="곡 제목" onChange={e => setDraft(v => ({ ...v, title: e.target.value }))} /></label>
           <label><span>ARTIST</span><KInput value={draft.artist} placeholder="아티스트 (선택)" onChange={e => setDraft(v => ({ ...v, artist: e.target.value }))} /></label>
           <label><span>MEMO</span><KTextarea rows={2} value={draft.note} placeholder="짧은 메모 (선택)" onChange={e => setDraft(v => ({ ...v, note: e.target.value }))} /></label>
+          {!temporary && <label><span>폴더</span><select value={draft.folder} onChange={e => setDraft(v => ({ ...v, folder: e.target.value }))}>
+            <option value="">미분류</option>
+            {folders.map(folder => <option key={folder} value={folder}>{folder}</option>)}
+          </select></label>}
         </div>
       </Modal>
+
+      {!temporary && isAdmin && <Modal open={folderOpen} small title="음악 폴더 만들기" onClose={() => setFolderOpen(false)}
+        actions={<><button type="button" className="btn btn-ghost" onClick={() => setFolderOpen(false)}>취소</button>
+          <button type="button" className="btn btn-dark" disabled={!folderName.trim()} onClick={() => {
+            const name = folderName.trim();
+            if (folders.includes(name)) { toast('이미 같은 이름의 폴더가 있습니다'); return; }
+            setSetting(FOLDER_KEY, [...savedFolders, name]);
+            setFolderFilter(name);
+            setFolderOpen(false);
+          }}>만들기</button></>}>
+        <KInput autoFocus maxLength={40} value={folderName} placeholder="폴더 이름" onChange={e => setFolderName(e.target.value)} />
+      </Modal>}
 
       {temporary && <Modal open={quickSettings} onClose={() => setQuickSettings(false)} small title="임시 플레이리스트 설정"
         desc="배경 이미지는 이 브라우저의 임시 플레이리스트에만 적용됩니다."

@@ -84,6 +84,38 @@
 
 .playlist { display: grid; gap: 8px; }
 .playlist[hidden] { display: none; }
+.listTools { display: grid; gap: 7px; padding: 8px; border: 1px solid var(--film-border); border-radius: 6px; background: #101c2d90; }
+.toolRow { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.listTools input, .listTools select, .listTools button {
+  min-height: 32px; min-width: 0; padding: 5px 8px; border: 1px solid var(--film-border);
+  border-radius: 5px; background: #101c2d; color: var(--film-ink); font-size: 12px;
+}
+.listTools input { width: 100%; }
+.listTools select { flex: 1; }
+.listTools button[aria-pressed='true'] { color: #261e1b; background: var(--film-gold); border-color: var(--film-gold); }
+.listTools button:disabled { opacity: .4; }
+.listTools small { color: var(--film-muted); font-size: 11px; white-space: nowrap; }
+.compactWindow {
+  max-height: clamp(280px, 52dvh, 640px); overflow-y: auto; overscroll-behavior-y: contain;
+  scrollbar-width: thin; scrollbar-color: #aec5e260 transparent; display: grid; gap: 5px;
+  padding: 2px 3px 2px 0;
+}
+.compactRow {
+  --ticket-ink: var(--film-ink); --ticket-muted: var(--film-muted);
+  display: grid; gap: 2px; padding: 7px; border-radius: 5px;
+  border: 1px solid var(--film-border); background: #1d3048d9; min-width: 0;
+}
+.compactRow[data-selected='true'] {
+  --ticket-ink: #261e1b; --ticket-muted: #5c4839;
+  background: linear-gradient(113deg, #f8e9cf, #ead0a3); border-color: var(--film-gold);
+}
+.compactRow .summary { grid-template-columns: 62px minmax(0, 1fr); min-height: 42px; }
+.compactRow .copy b { font-size: 13px; }
+.compactRow .actions { gap: 2px; }
+.compactRow .actions button { min-height: 26px; }
+@media (min-width: 761px) {
+  .cinema:not([data-theater='true']) .stage { position: sticky; top: 12px; }
+}
 .listHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
 .quickAdd { display: grid; gap: 6px; padding: 4px 2px 0; }
 .listHead b { margin-right: 8px; font: 600 19px / 1.2 var(--serif); }

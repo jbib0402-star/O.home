@@ -162,6 +162,8 @@
   align-items: center;
   gap: 9px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   width: 100%;
   transition: grid-template-columns var(--ticket-motion);
   text-align: left;
@@ -202,10 +204,12 @@
   border-left: 6px solid var(--ticket-ink);
   transform: translateY(-50%);
 }
-.actions { display: flex; justify-content: flex-end; gap: 8px; }
-.actions button { padding: 3px; color: var(--ticket-muted); font-size: 11px; white-space: nowrap; }
+.actions { position: relative; z-index: 2; display: flex; justify-content: flex-end; gap: 4px; }
+.actions button { min-height: 30px; padding: 4px 7px; color: var(--ticket-muted); font-size: 11px; white-space: nowrap; touch-action: manipulation; }
 .actions button:hover:not(:disabled) { color: var(--ticket-ink); text-decoration: underline; }
 .actions button:disabled { opacity: .45; cursor: default; }
+:global(.quick-music-page .music-actions) { position: relative; z-index: 1; }
+:global(.quick-music-page .music-actions button) { min-height: 30px; padding: 4px 6px; touch-action: manipulation; }
 
 .ticketNav { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; text-align: center; }
 .ticketNav span { color: var(--film-muted); font-size: 12px; font-variant-numeric: tabular-nums; }

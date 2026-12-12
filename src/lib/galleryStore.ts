@@ -21,6 +21,7 @@ export interface RoadItem {
   artist?: string;           // 음악 게시판 아티스트
   note?: string;             // 음악 게시판 짧은 메모
   musicOrder?: number;       // 음악 게시판 재생 순서
+  musicFolder?: string;      // 음악 게시판 폴더 이름
   ph: string;                // 데모 플레이스홀더 클래스
   narrow?: boolean;          // 원본 가로가 좁은 이미지 (가운데 정렬)
   ratio: string;             // aspect-ratio 값

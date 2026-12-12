@@ -139,6 +139,17 @@ export function diffList<T extends ListItem>(prev: T[], next: T[], ordered = tru
   return { inserts, updates, deletes };
 }
 
+/** 음악 삭제는 musicOrder로 정렬하므로 다른 작성자의 행을 재정렬할 필요가 없다. */
+export function diffCollectionList<T extends ListItem>(coll: string, prev: T[], next: T[]) {
+  const nextIds = new Set(next.map(item => item.id));
+  const removed = prev.filter(item => !nextIds.has(item.id));
+  const musicRemoval = coll === 'roadview' && removed.length > 0
+    && removed.every(item => item.music === true)
+    && next.length === prev.length - removed.length
+    && prev.filter(item => nextIds.has(item.id)).every((item, index) => item === next[index]);
+  return diffList(prev, next, coll !== 'record_collection' && !musicRemoval);
+}
+
 /** 항목에서 권한 판단에 쓰는 값 뽑기.
  *
  *  listHidden 필드가 있는 항목(TRPG 로그 목록 문서 등)은 "목록에 뜨는지"가 곧 질의(list) 단계의

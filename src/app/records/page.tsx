@@ -102,12 +102,7 @@ export default function RecordsPage() {
             onEnded={() => {
               if (repeatOne && selected) choose(selected, false, true, scope, queueIds);
               else if ((queueIds || scope || playbackFolder) && nextTrack) choose(nextTrack, false, true, scope, queueIds);
-            }}
-            onSaveBeat={selected && canEdit(selected) ? beat => {
-              setEntries(latestEntries.current.map(item =>
-                item.kind !== 'folder' && item.id === selected.id && item.youtubeId === selected.youtubeId
-                  ? { ...item, beat } : item));
-            } : undefined} />
+            }} />
         </div>
 
         <section className={styles.collection} aria-labelledby="record-collection-heading">

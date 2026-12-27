@@ -22,7 +22,10 @@ export default function RecordsPage() {
   const [entries, setEntries, loaded] = useLocalList('ohome.records.v1', EMPTY_RECORDS);
   const [query, setQuery] = useState('');
   const search = useDeferredValue(query).trim().toLocaleLowerCase();
-  const [selection, setSelection] = useState<{ id: string; request: number; restart?: boolean; scope?: string }>();
+  const [selection, setSelection] = useState<{ id: string; request: number; restart?: boolean; scope?: string; queueIds?: string[] }>();
+  const [picking, setPicking] = useState(false);
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const [repeatOne, setRepeatOne] = useState(false);
   const [folderFilter, setFolderFilter] = useState(ALL);
   const [folderEditor, setFolderEditor] = useState<{ folder?: RecordFolder }>();
   const [editor, setEditor] = useState<{ entry?: RecordEntry }>();
@@ -44,22 +47,29 @@ export default function RecordsPage() {
     .filter(item => item.visibility !== 'private' || isAdmin || item.authorId === user?.id)
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const inFolder = tracks.filter(entry => activeFilter === ALL || (folderOf(entry)?.id ?? UNFILED) === activeFilter);
-  const selected = tracks.find(entry => entry.id === selection?.id) ?? inFolder[0];
+  const tracksById = new Map(tracks.map(entry => [entry.id, entry]));
+  const pickedTracks = pickedIds.flatMap(id => tracksById.get(id) ?? []);
+  const selected = tracksById.get(selection?.id ?? '') ?? inFolder[0];
   const accent = useRecordAccent(selected?.youtubeId, selected?.imgId);
   const playbackFolder = selected && folderOf(selected);
   // 검색이나 폴더 탭 변경은 듣고 있는 곡의 재생 순서에 영향을 주지 않는다.
   const scope = selection?.id === selected?.id ? selection?.scope : undefined;
   const queueFilter = scope ?? playbackFolder?.id ?? ALL;
-  const queue = tracks.filter(entry => queueFilter === ALL || (folderOf(entry)?.id ?? UNFILED) === queueFilter);
+  const queueIds = selection?.id === selected?.id ? selection?.queueIds : undefined;
+  const queue = queueIds
+    ? queueIds.flatMap(id => tracksById.get(id) ?? [])
+    : tracks.filter(entry => queueFilter === ALL || (folderOf(entry)?.id ?? UNFILED) === queueFilter);
   const position = queue.findIndex(entry => entry.id === selected?.id);
   const previousTrack = queue[position - 1];
   const nextTrack = queue[position + 1];
   const visible = inFolder.filter(entry =>
     [entry.title, entry.artist, entry.note].some(text => text.toLocaleLowerCase().includes(search)));
   const canEdit = (item: RecordCollectionItem) => !!user && (isAdmin || item.authorId === user.id);
+  const togglePick = (id: string) => setPickedIds(ids =>
+    ids.includes(id) ? ids.filter(picked => picked !== id) : [...ids, id]);
 
-  const choose = (entry: RecordEntry, reveal = false, restart = false, playbackScope = scope) => {
-    setSelection(value => ({ id: entry.id, request: (value?.request ?? 0) + 1, restart, scope: playbackScope }));
+  const choose = (entry: RecordEntry, reveal = false, restart = false, playbackScope = scope, selectedQueue?: string[]) => {
+    setSelection(value => ({ id: entry.id, request: (value?.request ?? 0) + 1, restart, scope: playbackScope, queueIds: selectedQueue }));
     if (reveal && window.matchMedia('(max-width: 760px)').matches) deck.current?.scrollIntoView({
       block: 'start',
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
@@ -86,9 +96,13 @@ export default function RecordsPage() {
             restart={selection?.id === selected?.id && selection?.restart === true}
             hasPrevious={!!previousTrack} hasNext={!!nextTrack && !!selected}
             onPlay={() => { if (selected && selected.id !== selection?.id) setSelection({ id: selected.id, request: 0 }); }}
-            onPrevious={() => { if (previousTrack) choose(previousTrack); }}
-            onNext={() => { if (nextTrack) choose(nextTrack); }}
-            onEnded={() => { if ((scope || playbackFolder) && nextTrack) choose(nextTrack, false, true); }}
+            onPrevious={() => { if (previousTrack) choose(previousTrack, false, true, scope, queueIds); }}
+            onNext={() => { if (nextTrack) choose(nextTrack, false, true, scope, queueIds); }}
+            repeatOne={repeatOne} onToggleRepeat={() => setRepeatOne(value => !value)}
+            onEnded={() => {
+              if (repeatOne && selected) choose(selected, false, true, scope, queueIds);
+              else if ((queueIds || scope || playbackFolder) && nextTrack) choose(nextTrack, false, true, scope, queueIds);
+            }}
             onSaveBeat={selected && canEdit(selected) ? beat => {
               setEntries(latestEntries.current.map(item =>
                 item.kind !== 'folder' && item.id === selected.id && item.youtubeId === selected.youtubeId
@@ -123,6 +137,16 @@ export default function RecordsPage() {
           )}
           {(tracks.length > 0 || currentFolder) && (
             <div className={styles.folderToolbar}>
+              <button type="button" className={styles.playFolder} aria-pressed={picking} disabled={!tracks.length}
+                onClick={() => setPicking(value => !value)}>곡 선택</button>
+              {picking && <button type="button" className={styles.playFolder} disabled={!pickedTracks.length}
+                onClick={() => {
+                  if (!pickedTracks.length) return;
+                  choose(pickedTracks[0], true, true, ALL, pickedTracks.map(track => track.id));
+                  setPicking(false);
+                }}>선택한 {pickedTracks.length}곡 재생</button>}
+              {picking && pickedTracks.length > 0 && <button type="button" className={styles.newFolder}
+                onClick={() => setPickedIds([])}>선택 해제</button>}
               <button type="button" className={styles.playFolder} disabled={!tracks.length}
                 onClick={() => choose(tracks[0], true, true, ALL)}><span aria-hidden="true">▶</span> 전체 이어듣기</button>
               {activeFilter !== ALL && <button type="button" className={styles.playFolder} disabled={!inFolder.length}
@@ -140,8 +164,13 @@ export default function RecordsPage() {
                   const folder = folderOf(entry);
                   return (
                     <li key={entry.id} className={styles.card} data-selected={selected?.id === entry.id}>
+                      {picking && <label className={styles.folderTag}>
+                        <input type="checkbox" aria-label={entry.title + ' 선택'} checked={pickedIds.includes(entry.id)}
+                          onChange={() => togglePick(entry.id)} /> 선택
+                      </label>}
                       <button type="button" className={styles.choose} aria-current={selected?.id === entry.id ? 'true' : undefined}
-                        title="이 곡부터 이어듣기" onClick={() => choose(entry, true, false, activeFilter)}>
+                        title={picking ? '곡 선택 또는 해제' : '이 곡부터 이어듣기'}
+                        onClick={() => picking ? togglePick(entry.id) : choose(entry, true, false, activeFilter)}>
                         <span className={styles.sleeve}>
                           <span className={styles.sleeveDisc} aria-hidden="true" />
                           <span className={styles.jacket}>

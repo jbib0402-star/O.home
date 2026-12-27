@@ -57,7 +57,7 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   const [theater, setTheater] = useState(false);
   const [playbackHint, setPlaybackHint] = useState('');
   const [query, setQuery] = useState('');
-  const [listView, setListView] = useState<'ticket' | 'compact'>('ticket');
+  const [listView, setListView] = useState<'ticket' | 'compact'>('compact');
   const [sort, setSort] = useState<ListSort>('manual');
   const [folderFilter, setFolderFilter] = useState<string | null>(null);
   const [savedFolders, setSavedFolders] = useState<string[]>([]);
@@ -75,11 +75,11 @@ export function MusicPlayerPage({ temporary = false }: { temporary?: boolean }) 
   }, [temporary]);
   useEffect(() => {
     if (temporary) return;
-    try { if (localStorage.getItem('ohome.musicview.v1') === 'compact') setListView('compact'); } catch {}
+    try { if (localStorage.getItem('ohome.musicview.v2') === 'ticket') setListView('ticket'); } catch {}
   }, [temporary]);
   const changeView = (view: 'ticket' | 'compact') => {
     setListView(view);
-    try { localStorage.setItem('ohome.musicview.v1', view); } catch {}
+    try { localStorage.setItem('ohome.musicview.v2', view); } catch {}
   };
   const [browsedTicket, setBrowsedTicket] = useState<{
     id: string; currentId?: string;

@@ -1,24 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { BGM_PLAYING, RECORDS_PLAYING } from '@/lib/youtube';
-import { BeatEditor } from './BeatEditor';
 import { RecordProgress } from './RecordProgress';
 import { RecordPulse } from './RecordPulse';
 import { RecordCover } from './RecordCover';
-import type { RecordBeat, RecordEntry } from './recordEntry';
+import type { RecordEntry } from './recordEntry';
 import styles from './records.module.css';
 
 type Playback = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'blocked' | 'error';
 type YouTubePlayer = InstanceType<NonNullable<Window['YT']>['Player']>;
 
-export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded, repeatOne = false, onToggleRepeat, onSaveBeat }: {
+export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded, repeatOne = false, onToggleRepeat }: {
   entry?: RecordEntry; folder?: string; request: number; restart: boolean; hasPrevious: boolean; hasNext: boolean;
-  onPlay: () => void; onPrevious: () => void; onNext: () => void; onEnded: () => void; onSaveBeat?: (beat?: RecordBeat) => void;
+  onPlay: () => void; onPrevious: () => void; onNext: () => void; onEnded: () => void;
   repeatOne?: boolean; onToggleRepeat?: () => void;
 }) {
   const videoId = entry?.youtubeId;
-  const [beatEditorFor, setBeatEditorFor] = useState<string>();
-  const beatKey = entry ? entry.id + ':' + videoId : undefined;
-  const editingBeat = !!beatKey && beatEditorFor === beatKey;
   const videoPanelId = useId();
   const [videoOpen, setVideoOpen] = useState(false);
   const [activated, setActivated] = useState(request > 0);
@@ -209,16 +205,11 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
               <span className={playing ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
             </button>
             <button type="button" aria-label="다음 곡" disabled={!hasNext} onClick={onNext}>▸▸</button>
+            {onToggleRepeat && <button type="button" className={styles.repeatOne} aria-pressed={repeatOne}
+              onClick={onToggleRepeat}><span aria-hidden="true">↻</span> 한 곡 반복</button>}
           </div>
           <RecordProgress key={videoId + ':' + clockVersion} player={player}
             active={playing || playback === 'paused' || playback === 'ended'} ended={playback === 'ended'} />
-          {onToggleRepeat && <button type="button" className={styles.beatToggle} aria-pressed={repeatOne}
-            onClick={onToggleRepeat}>↻ 한 곡 반복 {repeatOne ? '켜짐' : '꺼짐'}</button>}
-          {onSaveBeat && <button type="button" className={styles.beatToggle} aria-expanded={editingBeat}
-            onClick={() => setBeatEditorFor(editingBeat ? undefined : beatKey)}>박자 맞추기</button>}
-          {editingBeat && onSaveBeat && <BeatEditor key={beatKey} playing={playing} saved={entry.beat}
-            readTime={() => player.current?.getCurrentTime()} onSave={onSaveBeat}
-            onClose={() => setBeatEditorFor(undefined)} />}
           {playback === 'blocked' && <p className={styles.playerHint}>재생 버튼을 한 번 더 눌러 주세요.</p>}
           {playback === 'error' && <p className={styles.playerHint}>이 페이지에서 영상을 재생할 수 없어요.</p>}
         </> : <div className={styles.emptyDeck}>

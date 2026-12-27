@@ -250,7 +250,7 @@
 
 .playerHint { margin-top: 10px; }
 
-.controls { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .controls button {
   display: grid;
   place-items: center;
@@ -263,6 +263,24 @@
 
 .controls button:hover:not(:disabled) { border-color: var(--gold); }
 .controls button:disabled { opacity: .42; cursor: default; }
+.controls .repeatOne {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--night-deep);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.repeatOne span { font-size: 16px; line-height: 1; }
+.controls .repeatOne[aria-pressed='true'] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--night-deep);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 35%, transparent);
+}
 .controls .primary {
   width: 46px;
   height: 46px;

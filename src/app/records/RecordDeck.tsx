@@ -10,9 +10,10 @@ import styles from './records.module.css';
 type Playback = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'blocked' | 'error';
 type YouTubePlayer = InstanceType<NonNullable<Window['YT']>['Player']>;
 
-export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded, onSaveBeat }: {
+export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNext, onPlay, onPrevious, onNext, onEnded, repeatOne = false, onToggleRepeat, onSaveBeat }: {
   entry?: RecordEntry; folder?: string; request: number; restart: boolean; hasPrevious: boolean; hasNext: boolean;
   onPlay: () => void; onPrevious: () => void; onNext: () => void; onEnded: () => void; onSaveBeat?: (beat?: RecordBeat) => void;
+  repeatOne?: boolean; onToggleRepeat?: () => void;
 }) {
   const videoId = entry?.youtubeId;
   const [beatEditorFor, setBeatEditorFor] = useState<string>();
@@ -211,6 +212,8 @@ export function RecordDeck({ entry, folder, request, restart, hasPrevious, hasNe
           </div>
           <RecordProgress key={videoId + ':' + clockVersion} player={player}
             active={playing || playback === 'paused' || playback === 'ended'} ended={playback === 'ended'} />
+          {onToggleRepeat && <button type="button" className={styles.beatToggle} aria-pressed={repeatOne}
+            onClick={onToggleRepeat}>↻ 한 곡 반복 {repeatOne ? '켜짐' : '꺼짐'}</button>}
           {onSaveBeat && <button type="button" className={styles.beatToggle} aria-expanded={editingBeat}
             onClick={() => setBeatEditorFor(editingBeat ? undefined : beatKey)}>박자 맞추기</button>}
           {editingBeat && onSaveBeat && <BeatEditor key={beatKey} playing={playing} saved={entry.beat}
